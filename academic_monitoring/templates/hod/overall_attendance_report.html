@@ -2,48 +2,53 @@
 {% block title %}Overall Attendance Report{% endblock %}
 
 {% block content %}
-<div class="page-container">
 
+<div class="page-header">
     <h2 class="page-title">Overall Attendance Report</h2>
+</div>
 
-    <!-- FILTER -->
-    <div class="faculty-card">
-        <div class="faculty-card-body">
+<!-- FILTER -->
+<div class="card">
+    <div class="card-body">
 
-            <form method="get" style="display:flex; gap:10px; flex-wrap:wrap;">
-                <input type="text"
-                       name="department"
-                       placeholder="Department"
-                       value="{{ department }}"
-                       required>
+        <form method="get" style="display:flex; gap:10px; flex-wrap:wrap; align-items: end;">
+            <div>
+                <label
+                    style="display: block; margin-bottom: 0.25rem; font-size: 0.85rem; font-weight: 500;">Department</label>
+                <input type="text" name="department" placeholder="Department" value="{{ department }}" required
+                    style="padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+            </div>
 
-                <input type="text"
-                       name="section"
-                       placeholder="Section"
-                       value="{{ section }}"
-                       required>
+            <div>
+                <label
+                    style="display: block; margin-bottom: 0.25rem; font-size: 0.85rem; font-weight: 500;">Section</label>
+                <input type="text" name="section" placeholder="Section" value="{{ section }}" required
+                    style="padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+            </div>
 
-                <button class="action-btn">View Report</button>
+            <div style="margin-left: auto; display: flex; gap: 10px;">
+                <button class="btn-primary">View Report</button>
 
                 {% if students %}
-                <a href="?department={{ department }}&section={{ section }}&download=1"
-                   class="action-btn outline">
+                <a href="?department={{ department }}&section={{ section }}&download=1" class="btn-secondary">
                     Download CSV
                 </a>
                 {% endif %}
-            </form>
+            </div>
+        </form>
 
-        </div>
+    </div>
+</div>
+
+{% if students %}
+<div class="card">
+    <div class="card-header">
+        Overall Attendance Summary
     </div>
 
-    {% if students %}
-    <div class="faculty-card" style="margin-top:20px;">
-        <div class="faculty-card-header">
-            Overall Attendance Summary
-        </div>
-
-        <div class="faculty-card-body">
-            <table class="faculty-table">
+    <div class="card-body" style="padding: 0;">
+        <div style="overflow-x: auto;">
+            <table class="styled-table" style="margin: 0;">
                 <thead>
                     <tr>
                         <th>Roll No</th>
@@ -65,13 +70,8 @@
                         <td>{{ s.total_periods }}</td>
                         <td>{{ s.present_periods }}</td>
                         <td>
-                            <span style="font-weight:bold;
-                                {% if s.percentage >= 75 %}
-                                    color:green;
-                                {% else %}
-                                    color:red;
-                                {% endif %}
-                            ">
+                            <span
+                                class="badge {% if s.percentage >= 75 %}badge-success{% else %}badge-danger{% endif %}">
                                 {{ s.percentage }} %
                             </span>
                         </td>
@@ -81,10 +81,14 @@
             </table>
         </div>
     </div>
-
-    {% elif department and section %}
-        <p style="margin-top:20px;">No attendance records found.</p>
-    {% endif %}
-
 </div>
+
+{% elif department and section %}
+<div class="card">
+    <div class="card-body" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+        <p>No attendance records found for the selected filters.</p>
+    </div>
+</div>
+{% endif %}
+
 {% endblock %}

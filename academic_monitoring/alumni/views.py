@@ -8,6 +8,7 @@ def alumni_request(request):
         AlumniRequest.objects.create(
             full_name=request.POST["full_name"],
             roll_no=request.POST["roll_no"],
+            email=request.POST.get("email"),
             department=request.POST["department"],
             graduation_year=request.POST["graduation_year"],
         )
@@ -28,6 +29,7 @@ from students.models import StudentProfile
 from students.models import StudentProfile
 from faculty.models import FacultyProfile
 from .models import AlumniProfile, AlumniChatMessage, AlumniFacultyChatMessage
+from notifications.utils import send_push_notification
 
 
 
@@ -69,7 +71,7 @@ def alumni_chat(request, alumni_id):
 
 
     # Fetch chat messages
-    messages = AlumniChatMessage.objects.filter(
+    chat_messages = AlumniChatMessage.objects.filter(
         student=student,
         alumni=alumni
     )
@@ -84,13 +86,22 @@ def alumni_chat(request, alumni_id):
                 sender="ALUMNI" if is_alumni else "STUDENT",
                 message=text
             )
+            
+            # Send Push Notification to Receiver
+            receiver = alumni.user if not is_alumni else student.user
+            send_push_notification(
+                receiver,
+                "New Message",
+                f"You've received a new message from {request.user.username}"
+            )
+            
         return redirect("alumni_chat", alumni_id=alumni.id)
 
     return render(
         request,
         "alumni/chat.html",
         {
-            "messages": messages,
+            "chat_messages": chat_messages,
             "alumni": alumni,
             "is_alumni": is_alumni
         }
@@ -103,7 +114,7 @@ def alumni_chat_with_student(request, student_id):
     student = get_object_or_404(StudentProfile, id=student_id)
     alumni = AlumniProfile.objects.get(user=request.user)
 
-    messages = AlumniChatMessage.objects.filter(
+    chat_messages = AlumniChatMessage.objects.filter(
         student=student,
         alumni=alumni
     )
@@ -117,13 +128,21 @@ def alumni_chat_with_student(request, student_id):
                 sender="ALUMNI",
                 message=text
             )
+            
+            # Send Push Notification to Student
+            send_push_notification(
+                student.user,
+                "New Message from Alumni",
+                f"Alumni {alumni.alumni_request.full_name} sent you a message."
+            )
+            
         return redirect("alumni_chat_with_student", student_id=student.id)
 
     return render(
         request,
         "alumni/chat.html",
         {
-            "messages": messages,
+            "chat_messages": chat_messages,
             "alumni": alumni,  # Pass myself
             "is_alumni": True,
             "target_student": student # Pass target student for UI
@@ -203,7 +222,7 @@ def alumni_chat_with_faculty(request, faculty_id):
     faculty = get_object_or_404(FacultyProfile, id=faculty_id)
     alumni = AlumniProfile.objects.get(user=request.user)
 
-    messages = AlumniFacultyChatMessage.objects.filter(
+    chat_messages = AlumniFacultyChatMessage.objects.filter(
         faculty=faculty,
         alumni=alumni
     )
@@ -217,6 +236,14 @@ def alumni_chat_with_faculty(request, faculty_id):
                 sender="ALUMNI",
                 message=text
             )
+            
+            # Send Push Notification to Faculty
+            send_push_notification(
+                faculty.user,
+                "New Message from Alumni",
+                f"Alumnus {alumni.alumni_request.full_name} sent you a message."
+            )
+            
         return redirect("alumni_chat_with_faculty", faculty_id=faculty.id)
 
     return render(
@@ -225,11 +252,34 @@ def alumni_chat_with_faculty(request, faculty_id):
                               # Wait, faculty/chat.html expects 'target_faculty' to show name?
                               # Let's check the template logic.
         {
-            "messages": messages,
+            "chat_messages": chat_messages,
             "alumni": alumni,
             "is_alumni": True,
             "target_faculty": faculty,
             "sender_role": "ALUMNI"
+        }
+    )
+
+
+from .models import AlumniGroupMessage
+
+@login_required
+@role_required(["ALUMNI"])
+def alumni_group_messages(request):
+    alumni = AlumniProfile.objects.get(user=request.user)
+    batch_year = alumni.alumni_request.graduation_year
+    
+    # Filter messages for this batch OR messages sent to ALL (batch_year is None)
+    group_msgs = AlumniGroupMessage.objects.filter(
+        Q(batch_year=batch_year) | Q(batch_year__isnull=True)
+    ).select_related("sender_faculty", "sender_faculty__user").order_by("-timestamp")
+
+    return render(
+        request,
+        "alumni/group_messages.html",
+        {
+            "group_msgs": group_msgs,
+            "alumni": alumni
         }
     )
 

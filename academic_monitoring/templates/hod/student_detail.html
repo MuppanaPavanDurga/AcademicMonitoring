@@ -1,166 +1,458 @@
 {% extends "base.html" %}
-{% block title %}Student Profile{% endblock %}
+{% block title %}Student Profile | CampusAI{% endblock %}
 
 {% block content %}
 {% load student_extras %}
 
-<div class="page-container">
-    <div class="page-header">
-        <h2 class="page-title">Student Profile</h2>
-    </div>
+<style>
+    /* ===== STUDENT DETAIL SPECIFIC STYLES ===== */
+    :root {
+        --glass-bg: rgba(255, 255, 255, 0.7);
+        --glass-border: rgba(255, 255, 255, 0.6);
+        --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.07);
+        --card-radius: 20px;
+        --primary-gradient: linear-gradient(135deg, #6366f1, #4f46e5);
+        --accent-gradient: linear-gradient(135deg, #f59e0b, #d97706);
+    }
 
-    <div class="dashboard-grid">
+    body {
+        background: #f0f4f8;
+        background-image:
+            radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.05) 0%, transparent 40%),
+            radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.05) 0%, transparent 40%);
+    }
 
-        <!-- LEFT COLUMN: Profile & Risk -->
-        <aside>
-            <!-- 1. Student Profile Card -->
-            <div class="card">
-                <div class="card-body">
-                    <div class="profile-hero">
-                        <div class="avatar-circle">
-                            {{ student.user.first_name|make_list|first }}
-                        </div>
-                        <h3 style="margin:0; font-size:20px; color:var(--dark);">{{ student.name }}</h3>
-                        <div
-                            style="font-size:14px; color:var(--secondary); background:#f1f5f9; padding:4px 12px; border-radius:20px; display:inline-block; margin-top:6px;">
-                            {{ student.roll_no }}
-                        </div>
-                    </div>
+    .page-header {
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: transparent;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
 
-                    <div class="info-row">
-                        <span class="info-label">Department</span>
-                        <span class="info-value">{{ student.department }}</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">Section</span>
-                        <span class="info-value">{{ student.section }}</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">Year</span>
-                        <span class="info-value">{{ student.pursuing_year }}</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">Email</span>
-                        <span class="info-value">{{ student.email|default:"-" }}</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">Mobile No</span>
-                        <span class="info-value">{{ student.mobile_no|default:"-" }}</span>
-                    </div>
-                </div>
-            </div>
+    .page-title {
+        font-size: 2rem;
+        color: #1e293b;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
 
-            <!-- 2. AI Risk Analysis Card -->
-            {% if risk %}
-            <div class="card">
-                <div class="card-header">
-                    <span>🤖 AI Risk Analysis</span>
-                </div>
-                <div class="card-body">
-                    <div class="risk-badge-lg 
-                            {% if risk.risk_level == 'HIGH' %}risk-high-bg
-                            {% elif risk.risk_level == 'MEDIUM' %}risk-med-bg
-                            {% else %}risk-low-bg{% endif %}">
-                        {{ risk.risk_level }} RISK LEVEL
-                    </div>
+    .btn-back {
+        background: white;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+        padding: 10px 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
 
-                    <div
-                        style="margin-top:15px; display:flex; justify-content:space-between; font-size:13px; color:var(--secondary);">
-                        <span>Risk Score</span>
-                        <span style="font-weight:700; color:var(--dark);">{{ risk.risk_score }}%</span>
-                    </div>
+    .btn-back:hover {
+        background: #f8fafc;
+        color: #334155;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04);
+    }
 
-                    {% if risk.explanation %}
-                    <div class="explanation-box">
-                        <p class="explanation-text">
-                            {{ risk_message }}
-                        </p>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-            {% endif %}
+    /* Layout */
+    .dashboard-layout-grid {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 30px;
+    }
 
-            <div style="margin-top:20px;">
-                <a href="{% url 'hod_students_list' %}"
-                    style="color:var(--primary); text-decoration:none; font-weight:500;">← Back to List</a>
-            </div>
+    @media (max-width: 900px) {
+        .dashboard-layout-grid {
+            grid-template-columns: 1fr;
+        }
+    }
 
-        </aside>
+    /* Cards */
+    .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--card-radius);
+        box-shadow: var(--glass-shadow);
+        padding: 25px;
+        margin-bottom: 25px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
 
-        <!-- RIGHT COLUMN: Academic Details -->
-        <main>
-            {% if semesters %}
-            {% for sem in semesters %}
-            <div class="card">
-                <div class="card-header">
-                    Semester {{ sem.semester_no }} Performance
-                </div>
-                <div class="card-body">
+    /* Profile Section */
+    .profile-card {
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
 
-                    <!-- Summary Stats -->
-                    <div
-                        style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:15px; margin-bottom:20px;">
-                        <div style="background:var(--light); padding:10px; border-radius:8px; text-align:center;">
-                            <div style="font-size:12px; color:var(--secondary);">CGPA</div>
-                            <div style="font-weight:700; color:var(--primary); font-size:18px;">{{ sem.cgpa }}</div>
-                        </div>
-                        <div style="background:var(--light); padding:10px; border-radius:8px; text-align:center;">
-                            <div style="font-size:12px; color:var(--secondary);">Credits</div>
-                            <div style="font-weight:600; font-size:16px;">{{ sem.acquired_credits }} / {{
-                                sem.actual_credits }}</div>
-                        </div>
-                        <div style="background:var(--light); padding:10px; border-radius:8px; text-align:center;">
-                            <div style="font-size:12px; color:var(--secondary);">Pass</div>
-                            <div style="font-weight:600; color:var(--success); font-size:16px;">{{ sem.pass_count }}
-                            </div>
-                        </div>
-                        <div style="background:var(--light); padding:10px; border-radius:8px; text-align:center;">
-                            <div style="font-size:12px; color:var(--secondary);">Fail</div>
-                            <div style="font-weight:600; color:var(--danger); font-size:16px;">{{ sem.fail_count }}
-                            </div>
-                        </div>
-                    </div>
+    .profile-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100px;
+        background: var(--primary-gradient);
+        opacity: 0.1;
+        z-index: 0;
+    }
 
-                    <!-- Subjects Table -->
-                    <table class="styled-table">
-                        <thead>
-                            <tr>
-                                <th>Subject</th>
-                                <th>Grade</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for s in sem.subjectmark_set.all %}
-                            <tr>
-                                <td>{{ s.subject_name }}</td>
-                                <td>{{ s.grade }}</td>
-                                <td>
-                                    {% if s.grade == "F" %}
-                                    <span class="badge badge-rejected">Fail</span>
-                                    {% else %}
-                                    <span class="badge badge-accepted">Pass</span>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+    .avatar-wrapper {
+        position: relative;
+        z-index: 1;
+        margin: 20px auto 15px;
+        width: 90px;
+        height: 90px;
+        background: white;
+        border-radius: 50%;
+        padding: 5px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
 
-                </div>
-            </div>
-            {% endfor %}
-            {% else %}
-            <div class="card">
-                <div class="card-body" style="text-align:center; color:var(--secondary);">
-                    <p>No academic records available for this student.</p>
-                </div>
-            </div>
-            {% endif %}
-        </main>
+    .avatar-circle {
+        width: 100%;
+        height: 100%;
+        background: var(--primary-gradient);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        font-weight: 700;
+    }
 
-    </div>
+    .student-name {
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: #1e293b;
+        margin-bottom: 4px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .student-roll {
+        display: inline-block;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 0.85rem;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        position: relative;
+        z-index: 1;
+    }
+
+    .info-list {
+        margin-top: 25px;
+        text-align: left;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        font-size: 0.95rem;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    .info-value {
+        color: #334155;
+        font-weight: 600;
+        text-align: right;
+    }
+
+    /* Academic Cards */
+    .sem-header {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .stat-box {
+        background: rgba(255, 255, 255, 0.6);
+        padding: 15px;
+        border-radius: 12px;
+        text-align: center;
+        border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    .stat-label {
+        font-size: 0.75rem;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .stat-value {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    /* Table Override */
+    .styled-table {
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+    .styled-table th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 600;
+        padding: 12px 15px;
+    }
+
+    .styled-table td {
+        padding: 12px 15px;
+    }
+
+    /* Risk Badge overrides */
+    .risk-badge-lg {
+        padding: 15px;
+        border-radius: 12px;
+        text-align: center;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .risk-high-bg {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .risk-med-bg {
+        background: #ffedd5;
+        color: #c2410c;
+    }
+
+    .risk-low-bg {
+        background: #dcfce7;
+        color: #166534;
+    }
+</style>
+
+<div class="page-header">
+    <h2 class="page-title">Student Profile</h2>
+    <a href="{% url 'hod_students_list' %}" class="btn-back">&larr; Back to List</a>
 </div>
 
+<div class="dashboard-layout-grid">
+
+    <!-- LEFT COLUMN -->
+    <aside>
+        <!-- PROFILE CARD -->
+        <div class="glass-card profile-card">
+            <div class="profile-bg"></div>
+            <div class="avatar-wrapper">
+                <div class="avatar-circle">
+                    {{ student.user.first_name|make_list|first }}
+                </div>
+            </div>
+            <div class="student-name">{{ student.name }}</div>
+            <div class="student-roll">{{ student.roll_no }}</div>
+
+            <div class="info-list">
+                <div class="info-item">
+                    <span class="info-label">Department</span>
+                    <span class="info-value">{{ student.department }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Section</span>
+                    <span class="info-value">{{ student.section }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Year</span>
+                    <span class="info-value">{{ student.pursuing_year }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email</span>
+                    <span class="info-value">{{ student.email|default:"--" }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Mobile</span>
+                    <span class="info-value">{{ student.mobile_no|default:"--" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RISK ANALYSIS -->
+        {% if risk %}
+        <div class="glass-card">
+            <div style="font-weight: 700; color: #334155; margin-bottom: 15px;">🤖 AI Risk Analysis</div>
+
+            <div class="risk-badge-lg 
+                        {% if risk.risk_level == 'HIGH' %}risk-high-bg
+                        {% elif risk.risk_level == 'MEDIUM' %}risk-med-bg
+                        {% else %}risk-low-bg{% endif %}">
+                {{ risk.risk_level }} RISK LEVEL
+            </div>
+
+            <div style="margin-top:15px; display:flex; justify-content:space-between; font-size:0.9rem; color:#64748b;">
+                <span>Risk Score</span>
+                <span style="font-weight:700; color:#1e293b;">{{ risk.risk_score|floatformat:1 }}%</span>
+            </div>
+
+            {% if risk.explanation %}
+            <div
+                style="margin-top: 15px; background: rgba(255,255,255,0.5); padding: 12px; border-radius: 10px; font-size: 0.9rem; color: #475569; border: 1px solid rgba(0,0,0,0.05);">
+                {{ risk_message }}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </aside>
+
+    <!-- RIGHT COLUMN -->
+    <main>
+        <!-- ATTENDANCE CARD -->
+        <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div style="font-size: 1.1rem; font-weight: 700; color: #334155;">
+                    📊 Overall Attendance
+                </div>
+                {% if attendance_percentage >= 75 %}
+                <span class="badge badge-success">{{ attendance_percentage }}%</span>
+                {% elif attendance_percentage >= 60 %}
+                <span class="badge badge-warning">{{ attendance_percentage }}%</span>
+                {% else %}
+                <span class="badge badge-danger">{{ attendance_percentage }}%</span>
+                {% endif %}
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Total Classes</div>
+                    <div class="stat-value">{{ total_periods }}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Present</div>
+                    <div class="stat-value" style="color: #10b981;">{{ present_periods }}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Absent</div>
+                    <div class="stat-value" style="color: #ef4444;">{{ absent_periods }}</div>
+                </div>
+            </div>
+
+            <div style="background: rgba(0,0,0,0.03); height: 8px; border-radius: 4px; overflow: hidden;">
+                <div
+                    style="width: {{ attendance_percentage }}%; height: 100%; 
+                            background: {% if attendance_percentage >= 75 %}#10b981{% elif attendance_percentage >= 60 %}#f59e0b{% else %}#ef4444{% endif %};">
+                </div>
+            </div>
+        </div>
+
+        {% if semesters %}
+        {% for sem in semesters %}
+        <div class="glass-card">
+            <div class="sem-header">
+                <span>Semester {{ sem.semester_no }} Performance</span>
+                {% if sem.result == 'PASS' %}
+                <span class="badge badge-success">PASS</span>
+                {% else %}
+                <span class="badge badge-danger">FAIL</span>
+                {% endif %}
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">CGPA</div>
+                    <div class="stat-value" style="color: #6366f1;">{{ sem.cgpa }}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Credits</div>
+                    <div class="stat-value">{{ sem.acquired_credits }} / {{ sem.actual_credits }}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Pass</div>
+                    <div class="stat-value" style="color: #10b981;">{{ sem.pass_count }}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Fail</div>
+                    <div class="stat-value" style="color: #ef4444;">{{ sem.fail_count }}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Attendance</div>
+                    <div class="stat-value" 
+                         style="color: {% if sem.attendance_percentage >= 75 %}#10b981{% elif sem.attendance_percentage >= 60 %}#f59e0b{% else %}#ef4444{% endif %};">
+                        {{ sem.attendance_percentage }}%
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subjects Table -->
+            <div style="overflow-x: auto; border-radius: 12px; border: 1px solid rgba(0,0,0,0.05);">
+                <table class="styled-table" style="margin-bottom: 0; width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Grade</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in sem.subjectmark_set.all %}
+                        <tr>
+                            <td style="font-weight: 500;">{{ s.subject_name }}</td>
+                            <td>
+                                {% if s.grade == 'F' %}
+                                <span class="badge badge-danger" style="min-width: 30px;">{{ s.grade }}</span>
+                                {% else %}
+                                <span class="badge badge-success" style="min-width: 30px;">{{ s.grade }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if s.grade == "F" %}
+                                <span style="color: #ef4444; font-weight: 600; font-size: 0.85rem;">Fail</span>
+                                {% else %}
+                                <span style="color: #10b981; font-weight: 600; font-size: 0.85rem;">Pass</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="glass-card" style="text-align: center; padding: 4rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;">📂</div>
+            <h3 style="color: #334155; margin-bottom: 10px;">No Records Found</h3>
+            <p style="color: #64748b;">No academic data available for this student yet.</p>
+        </div>
+        {% endif %}
+    </main>
+
+</div>
 {% endblock %}

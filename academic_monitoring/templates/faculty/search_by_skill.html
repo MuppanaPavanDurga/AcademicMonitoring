@@ -3,59 +3,61 @@
 
 {% block content %}
 
-<div class="page-container">
-
+<div class="page-header">
     <h2 class="page-title">Search Students by Skill</h2>
+</div>
 
-    <form method="get" class="faculty-card">
-        <div class="faculty-card-body">
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-body">
+        <form method="get" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <input type="text" name="skill" class="search-input" placeholder="Enter skill (e.g. Python)"
+                value="{{ query }}"
+                style="width: 70%; max-width: 400px; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
 
-            <input type="text" name="skill"
-                   placeholder="Enter skill (e.g. Python)"
-                   value="{{ query }}"
-                   style="width:70%; padding:8px;">
-
-            <button class="action-btn">Search</button>
+            <button type="submit" class="btn-primary"
+                style="padding: 0.5rem 1.5rem; border: none; cursor: pointer; border-radius: var(--radius-md);">Search</button>
 
             {% if students %}
-                <a href="?skill={{ query }}&download=1"
-                   class="action-btn outline"
-                   style="margin-left:10px;">
-                    Download CSV
-                </a>
+            <a href="?skill={{ query }}&download=1" class="btn-primary"
+                style="padding: 0.5rem 1.5rem; text-decoration: none; border-radius: var(--radius-md); background: var(--secondary-color, #6c757d);">
+                Download CSV
+            </a>
             {% endif %}
+        </form>
+    </div>
+</div>
 
-        </div>
-    </form>
+{% if students %}
+<div class="card">
+    <div class="card-header">
+        Matching Students
+    </div>
 
-    {% if students %}
-    <div class="faculty-card">
-        <div class="faculty-card-header">
-            Matching Students
-        </div>
-
-        <div class="faculty-card-body">
-            <table class="faculty-table">
-                <tr>
-                    <th>Roll No</th>
-                    <th>Name</th>
-                    <th>Department</th>
-                    <th>Skills</th>
-                </tr>
-
-                {% for s in students %}
-                <tr>
-                    <td>{{ s.student.roll_no }}</td>
-                    <td>{{ s.student.user.first_name }}</td>
-                    <td>{{ s.student.department }}</td>
-                    <td>{{ s.skills }}</td>
-                </tr>
-                {% endfor %}
+    <div class="card-body" style="padding: 0;">
+        <div style="overflow-x: auto;">
+            <table class="styled-table" style="margin: 0; width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Skills</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td>{{ s.student.roll_no }}</td>
+                        <td style="font-weight: 600;">{{ s.student.user.first_name }}</td>
+                        <td>{{ s.student.department }}</td>
+                        <td>{{ s.skills }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
             </table>
         </div>
     </div>
-    {% endif %}
-
 </div>
+{% endif %}
 
 {% endblock %}

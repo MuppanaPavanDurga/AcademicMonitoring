@@ -30,3 +30,8 @@ def login_view(request):
             })
 
     return render(request, 'accounts/login.html')
+
+def logout_view(request):
+    from django.contrib.auth import logout
+    logout(request)
+    return redirect('login')

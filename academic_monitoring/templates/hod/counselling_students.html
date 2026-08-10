@@ -3,46 +3,49 @@
 
 {% block content %}
 
-<div class="page-container">
-
+<div class="page-header">
     <h2 class="page-title">
         Students Assigned to {{ faculty.user.username }}
     </h2>
+    <a href="{% url 'hod_counselling_faculty' %}" class="btn-secondary">Back to Faculty List</a>
+</div>
 
-    <div class="faculty-card">
+<div class="card">
 
-        <div class="faculty-card-header">
-            Student List
+    <div class="card-header">
+        Student List
+    </div>
+
+    <div class="card-body" style="padding: 0;">
+        {% if students %}
+        <div style="overflow-x: auto;">
+            <table class="styled-table" style="margin: 0;">
+                <thead>
+                    <tr>
+                        <th>Roll Number</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ student.roll_no }}</td>
+                        <td>
+                            <a href="{% url 'hod_counselling_remarks' student.id %}" class="btn-primary"
+                                style="padding: 0.25rem 0.75rem; font-size: 0.85rem;">
+                                View Remarks
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
-
-        <div class="faculty-card-body">
-            {% if students %}
-                <table class="faculty-table">
-                    <thead>
-                        <tr>
-                            <th>Roll Number</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for student in students %}
-                        <tr>
-                            <td>{{ student.roll_no }}</td>
-                            <td>
-                                <a href="{% url 'hod_counselling_remarks' student.id %}"
-                                   class="view-btn">
-                                    View Remarks
-                                </a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            {% else %}
-                <p class="empty-text">No students assigned.</p>
-            {% endif %}
+        {% else %}
+        <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+            <p>No students assigned.</p>
         </div>
-
+        {% endif %}
     </div>
 
 </div>

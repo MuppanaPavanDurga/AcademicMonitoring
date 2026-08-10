@@ -1,0 +1,16 @@
+{
+    "name": "Academic Monitoring System",
+    "short_name": "Academic Alert",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#4f46e5",
+    "icons": [
+        {
+            "src": "/static/favicon.ico",
+            "sizes": "64x64",
+            "type": "image/x-icon"
+        }
+    ],
+    "gcm_sender_id": "103953800507"
+}

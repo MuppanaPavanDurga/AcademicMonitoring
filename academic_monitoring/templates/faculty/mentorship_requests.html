@@ -2,33 +2,50 @@
 {% block title %}Mentorship Requests{% endblock %}
 
 {% block content %}
-<h2>Mentorship Requests</h2>
+<div class="page-header">
+    <h2 class="page-title">Mentorship Requests</h2>
+</div>
 
-<table>
-    <tr>
-        <th>Student Roll No</th>
-        <th>Name</th>
-        <th>Action</th>
-    </tr>
-
-    {% for r in requests %}
-    <tr>
-        <td>{{ r.student.roll_no }}</td>
-        <td>{{ r.student.user.first_name|default:r.student.user.username }}</td>
-        <td>
-            <a href="{% url 'accept_mentorship' r.id %}">
-                <button>Accept</button>
-            </a>
-            <a href="{% url 'reject_mentorship' r.id %}">
-                <button style="background:red;">Reject</button>
-            </a>
-        </td>
-    </tr>
-    {% empty %}
-    <tr>
-        <td colspan="3">No mentorship requests</td>
-    </tr>
-    {% endfor %}
-</table>
-
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        <div style="overflow-x: auto;">
+            <table class="styled-table" style="margin: 0; width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Student Roll No</th>
+                        <th>Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in requests %}
+                    <tr>
+                        <td>{{ r.student.roll_no }}</td>
+                        <td style="font-weight: 600;">{{ r.student.user.first_name|default:r.student.user.username }}
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 10px;">
+                                <a href="{% url 'accept_mentorship' r.id %}" class="btn-primary"
+                                    style="padding: 0.4rem 1rem; font-size: 0.85rem; text-decoration: none; border-radius: var(--radius-md, 6px); display: inline-flex; align-items: center; justify-content: center; min-width: 80px;">
+                                    Accept
+                                </a>
+                                <a href="{% url 'reject_mentorship' r.id %}" class="btn-danger"
+                                    style="padding: 0.4rem 1rem; font-size: 0.85rem; text-decoration: none; border-radius: var(--radius-md, 6px); background-color: #ef4444; color: white; border: none; display: inline-flex; align-items: center; justify-content: center; min-width: 80px; transition: background-color 0.2s;">
+                                    Reject
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            No pending mentorship requests found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 {% endblock %}

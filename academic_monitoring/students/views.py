@@ -119,6 +119,7 @@ def update_skills(request):
     if request.method == "POST":
         skill_obj.skills = request.POST.get("skills")
         skill_obj.save()
+        messages.success(request, "Update successfully")
 
     return render(
         request,
@@ -446,5 +447,82 @@ def view_mid_marks(request):
         {
             "student": student,
             "semesters": semesters
+        }
+    )
+
+
+from faculty.models import FacultyTeachingSubject
+
+@login_required
+@role_required(["STUDENT"])
+def student_faculty_help(request):
+    student = StudentProfile.objects.get(user=request.user)
+
+    # 1. Find failed subjects (Grade = 'F')
+    failed_marks = SubjectMark.objects.filter(
+        semester__student=student,
+        grade__iexact="F"
+    ).select_related("semester")
+
+    # Get unique subject names
+    failed_subjects_names = set(m.subject_name.strip() for m in failed_marks)
+
+    # 2. Find Faculty who teach these subjects
+    # First, get all faculty teaching subjects in the student's department
+    faculty_subjects = FacultyTeachingSubject.objects.filter(
+        faculty__department__iexact=student.department.strip()
+    ).select_related("faculty", "faculty__user")
+
+    # Map: { "Subject Name": [FacultyObj, FacultyObj...] }
+    help_map = {}
+    
+    for subject in failed_subjects_names:
+        matching_faculty = []
+        subject_lower = subject.lower()
+        
+        for fs in faculty_subjects:
+            # subjects is CSV string
+            taught_list = [t.strip().lower() for t in fs.subjects.split(",")]
+            if subject_lower in taught_list:
+                matching_faculty.append(fs.faculty)
+        
+        if matching_faculty:
+             help_map[subject] = matching_faculty
+
+    # Also handle case where there are no failed subjects
+    no_failures = not bool(failed_subjects_names)
+
+    return render(
+        request,
+        "students/faculty_help.html",
+        {
+            "help_map": help_map,
+            "no_failures": no_failures
+        }
+    )
+
+
+@login_required
+@role_required(["STUDENT"])
+def search_faculty(request):
+    query = request.GET.get("q", "").strip()
+    faculties = []
+
+    if query:
+        # Filter faculty who teach the queried subject
+        # Note: Using icontains might return partial matches (e.g. 'Java' matches 'JavaScript')
+        # For a stricter CSV check, more complex logic or regex is needed, but icontains is a good start.
+        matches = FacultyTeachingSubject.objects.filter(
+            subjects__icontains=query
+        ).select_related("faculty", "faculty__user")
+
+        faculties = [m.faculty for m in matches]
+
+    return render(
+        request,
+        "students/search_faculty.html",
+        {
+            "query": query,
+            "faculties": faculties
         }
     )

@@ -1,5 +1,6 @@
-roll_no,name,attendance,internal,mid,previous,engagement
-22ME1A05H1,Rahul,60,55,52,6.2,50
-22ME1A05H2,Anita,85,80,78,8.1,75
-22ME1A05H3,Suresh,45,42,40,5.5,40
-22ME1A05H4,Pavan Durga,100,100,100,10,90
+S.No,Roll No,Name,Attendance,Previous_SGPA,CGPA,Total Subjects,Backlogs,Total Credits,Acquired Credits
+1,22ME1A05D1,AGASTHI SIVA NAGA RAJU,88,8.2,8,10,0,40,40
+2,22ME1A05D2,AGGALA LAKSHMANA APOORVA,65,6.5,7,10,1,40,36
+3,22ME1A05D3,Muppana Pavan Durga,70,5.8,5,10,2,40,32
+4,22ME1A05D4,AGGALA LAKSHMANA APOORVA,65,6.5,7.5,10,0,40,40
+5,22ME1A05K5,Muppana Pavan Durga,50,5.8,5.4,10,5,40,20

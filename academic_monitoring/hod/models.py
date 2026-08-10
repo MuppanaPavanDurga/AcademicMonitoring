@@ -9,9 +9,21 @@ from django.contrib.auth.models import User
 class HODProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     department = models.CharField(max_length=50)
+    department_fk = models.ForeignKey('academic_core.Department', on_delete=models.SET_NULL, null=True, blank=True)
 
     def __str__(self):
         return f"{self.user.username} - {self.department}"
+
+class QueryInterpretation(models.Model):
+    """
+    Caches the AI interpretation of an English query.
+    """
+    query_text = models.TextField(unique=True)
+    interpreted_json = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Interpretation: {self.query_text[:50]}..."
 
 class FacultyAssignment(models.Model):
     student = models.OneToOneField(StudentProfile, on_delete=models.CASCADE)

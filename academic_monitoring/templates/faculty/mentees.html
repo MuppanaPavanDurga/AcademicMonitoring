@@ -2,34 +2,48 @@
 {% block title %}My Mentees{% endblock %}
 
 {% block content %}
-<h2>My Mentees</h2>
+<div class="page-header">
+    <h2 class="page-title">My Mentees</h2>
+</div>
 
-<table>
-    <tr>
-        <th>Roll No</th>
-        <th>Name</th>
-        <th>Department</th>
-        <th>Section</th>
-        <th>Chat</th>
-    </tr>
-
-    {% for m in mentees %}
-    <tr>
-        <td>{{ m.student.roll_no }}</td>
-        <td>{{ m.student.user.first_name|default:m.student.user.username }}</td>
-        <td>{{ m.student.department }}</td>
-        <td>{{ m.student.section }}</td>
-        <td>
-            <a href="{% url 'mentorship_chat' m.id %}">
-                <button>Open Chat</button>
-            </a>
-        </td>
-    </tr>
-    {% empty %}
-    <tr>
-        <td colspan="5">No mentees assigned yet.</td>
-    </tr>
-    {% endfor %}
-</table>
-
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        <div style="overflow-x: auto;">
+            <table class="styled-table" style="margin: 0; width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Section</th>
+                        <th>Chat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in mentees %}
+                    <tr>
+                        <td>{{ m.student.roll_no }}</td>
+                        <td style="font-weight: 600;">{{ m.student.user.first_name|default:m.student.user.username }}
+                        </td>
+                        <td>{{ m.student.department }}</td>
+                        <td>{{ m.student.section }}</td>
+                        <td>
+                            <a href="{% url 'mentorship_chat' m.id %}" class="btn-primary"
+                                style="padding: 0.4rem 1rem; font-size: 0.85rem; text-decoration: none; border-radius: var(--radius-md, 6px); display: inline-flex; align-items: center; justify-content: center;">
+                                Open Chat
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            No mentees assigned yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 {% endblock %}

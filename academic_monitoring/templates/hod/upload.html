@@ -3,86 +3,135 @@
 
 {% block content %}
 
-<h2>Bulk Student Performance Prediction</h2>
+<div class="page-header">
+    <h2 class="page-title">Bulk Student Performance Prediction</h2>
+</div>
 
 <div class="card">
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        <input type="file" name="csv_file" required>
-        <br><br>
-        <button type="submit">Upload & Predict</button>
-    </form>
+    <div class="card-header">
+        Upload CSV File
+    </div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data"
+            style="display: flex; flex-wrap: wrap; gap: 15px; align-items: center;">
+            {% csrf_token %}
+            <input type="file" name="csv_file" required class="form-control"
+                style="border: 1px solid var(--border-color); padding: 8px; border-radius: 6px; flex: 1; min-width: 200px;">
+            <button type="submit" class="btn-primary" style="white-space: nowrap;">
+                Upload & Predict
+            </button>
+        </form>
+        <p style="margin-top: 10px; color: var(--text-muted); font-size: 0.9em;">
+            Upload a CSV file containing student academic data to predict risk levels.
+            <br><br>
+            <strong>Required CSV Headers:</strong>
+            <code
+                style="display: block; background: #f1f5f9; padding: 10px; border-radius: 6px; margin-top: 5px; font-size: 0.85em;">
+                S.No, Roll No, Name, Attendance, Previous_SGPA, CGPA, Total Subjects, Backlogs, Total Credits, Acquired Credits
+            </code>
+        </p>
+    </div>
 </div>
 
 {% if low_risk %}
 <div class="card">
-    <h3 class="low">Low Risk Students</h3>
-    <table>
-        <tr>
-            <th>Roll No</th>
-            <th>Name</th>
-            <th>Predicted Score</th>
-            <th>Status</th>
-        </tr>
-        {% for s in low_risk %}
-        <tr>
-            <td>{{ s.roll_no }}</td>
-            <td>{{ s.name }}</td>
-            <td>{{ s.score|floatformat:2 }}</td>
-            <td>{{ s.status }}</td>
-        </tr>
-        {% endfor %}
-    </table>
+    <div class="card-header" style="background-color: #ecfdf5; color: #065f46; border-bottom-color: #d1fae5;">
+        Low Risk Students
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div style="overflow-x: auto;">
+            <table class="styled-table" style="margin: 0;">
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Name</th>
+                        <th>Predicted Score</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in low_risk %}
+                    <tr>
+                        <td>{{ s.roll_no }}</td>
+                        <td style="font-weight: 600;">{{ s.name }}</td>
+                        <td>{{ s.score|floatformat:2 }}</td>
+                        <td>
+                            <span class="badge badge-success">{{ s.status }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 {% endif %}
 
 {% if medium_risk %}
 <div class="card">
-    <h3 class="medium">Medium Risk Students</h3>
-    <table>
-        <tr>
-            <th>Roll No</th>
-            <th>Name</th>
-            <th>Predicted Score</th>
-            <th>Status</th>
-        </tr>
-        {% for s in medium_risk %}
-        <tr>
-            <td>{{ s.roll_no }}</td>
-            <td>{{ s.name }}</td>
-            <td>{{ s.score|floatformat:2 }}</td>
-            <td>{{ s.status }}</td>
-        </tr>
-        {% endfor %}
-    </table>
+    <div class="card-header" style="background-color: #fffbeb; color: #92400e; border-bottom-color: #fde68a;">
+        Medium Risk Students
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div style="overflow-x: auto;">
+            <table class="styled-table" style="margin: 0;">
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Name</th>
+                        <th>Predicted Score</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in medium_risk %}
+                    <tr>
+                        <td>{{ s.roll_no }}</td>
+                        <td style="font-weight: 600;">{{ s.name }}</td>
+                        <td>{{ s.score|floatformat:2 }}</td>
+                        <td>
+                            <span class="badge badge-warning">{{ s.status }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 {% endif %}
 
 {% if high_risk %}
 <div class="card">
-    <h3 class="high">High Risk Students</h3>
-    <table>
-        <tr>
-            <th>Roll No</th>
-            <th>Name</th>
-            <th>Predicted Score</th>
-            <th>Status</th>
-        </tr>
-        {% for s in high_risk %}
-        <tr>
-            <td>{{ s.roll_no }}</td>
-            <td>{{ s.name }}</td>
-            <td>{{ s.score|floatformat:2 }}</td>
-            <td>{{ s.status }}</td>
-        </tr>
-        {% endfor %}
-    </table>
-</div>
-{% endif %}
-
-{% if not low_risk and not medium_risk and not high_risk %}
-<div class="card">
-    <p>No data to display. Please upload a valid CSV file.</p>
+    <div class="card-header" style="background-color: #fef2f2; color: #991b1b; border-bottom-color: #fee2e2;">
+        High Risk Students
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div style="overflow-x: auto;">
+            <table class="styled-table" style="margin: 0;">
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Name</th>
+                        <th>Predicted Score</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in high_risk %}
+                    <tr>
+                        <td>{{ s.roll_no }}</td>
+                        <td style="font-weight: 600;">{{ s.name }}</td>
+                        <td>{{ s.score|floatformat:2 }}</td>
+                        <td>
+                            <span class="badge badge-danger">{{ s.status }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 {% endif %}
 

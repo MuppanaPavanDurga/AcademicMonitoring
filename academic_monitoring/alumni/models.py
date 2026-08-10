@@ -18,6 +18,7 @@ class AlumniRequest(models.Model):
 
     full_name = models.CharField(max_length=100)
     roll_no = models.CharField(max_length=20)
+    email = models.EmailField(null=True, blank=True)
     department = models.CharField(max_length=50)
     graduation_year = models.IntegerField()
 
@@ -107,4 +108,18 @@ class AlumniFacultyChatMessage(models.Model):
 
     def __str__(self):
         return f"{self.sender}: {self.message[:30]}"
+
+
+class AlumniGroupMessage(models.Model):
+    sender_faculty = models.ForeignKey(FacultyProfile, on_delete=models.CASCADE)
+    batch_year = models.IntegerField(null=True, blank=True, help_text="Leave blank to send to ALL alumni")
+    message = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-timestamp"]
+
+    def __str__(self):
+        target = f"Batch {self.batch_year}" if self.batch_year else "ALL"
+        return f"From {self.sender_faculty.user.username} to {target}"
 

@@ -6,8 +6,13 @@ import csv
 from io import TextIOWrapper
 
 from accounts.models import UserProfile
-from .models import StudentProfile, AcademicRecord, Attendance
+from .models import StudentProfile, AcademicRecord, StudentAcademicRisk, Attendance, StudentSkill, Semester, SubjectMark, PeriodAttendance, Subject, MidMark, StudentSemesterSummary
 
+@admin.register(StudentSemesterSummary)
+class StudentSemesterSummaryAdmin(admin.ModelAdmin):
+    list_display = ("student", "semester_no", "sgpa", "attendance_percentage", "backlog_count")
+    list_filter = ("semester_no", "backlog_count")
+    search_fields = ("student__roll_no",)
 
 # 🔥 ENSURE CLEAN STATE (VERY IMPORTANT)
 try:

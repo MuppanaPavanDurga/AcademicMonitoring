@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% block title %}College Mid Marks | CampusAI{% endblock %}
+{% block content %}
+<style>
+    .filter-card {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        margin-bottom: 30px;
+    }
+
+    .filter-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        align-items: end;
+    }
+
+    .filter-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 5px;
+    }
+
+    .filter-group select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #f8fafc;
+        color: #1e293b;
+    }
+
+    .btn-filter {
+        background: #2563eb;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .btn-filter:hover {
+        background: #1d4ed8;
+    }
+
+    .btn-reset {
+        background: #f1f5f9;
+        color: #64748b;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        text-align: center;
+    }
+
+    .marks-table-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+
+    .marks-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .marks-table th {
+        background: #f8fafc;
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        color: #64748b;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .marks-table td {
+        padding: 15px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #334155;
+    }
+
+    .marks-table tr:hover {
+        background: #fbfcfe;
+    }
+
+    .badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .badge-mid {
+        background: #f0fdf4;
+        color: #166534;
+    }
+</style>
+
+<div class="page-header" style="margin-bottom: 2rem;">
+    <h1 style="font-size: 1.8rem; font-weight: 800; color: #1e293b;">College-wide Mid Marks</h1>
+    <p style="color: #64748b;">View and filter mid-term performance for all students.</p>
+</div>
+
+<div class="filter-card">
+    <form method="get" class="filter-form">
+        <div class="filter-group">
+            <label>Dept</label>
+            <select name="department">
+                <option value="">All Departments</option>
+                {% for d in departments %}
+                <option value="{{ d }}" {% if selected_dept == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Year</label>
+            <select name="year">
+                <option value="">All Years</option>
+                <option value="1" {% if selected_year == "1" %}selected{% endif %}>1st Year</option>
+                <option value="2" {% if selected_year == "2" %}selected{% endif %}>2nd Year</option>
+                <option value="3" {% if selected_year == "3" %}selected{% endif %}>3rd Year</option>
+                <option value="4" {% if selected_year == "4" %}selected{% endif %}>4th Year</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Sec</label>
+            <select name="section">
+                <option value="">All Sections</option>
+                {% for s in sections %}
+                <option value="{{ s }}" {% if selected_section == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Mid</label>
+            <select name="mid_no">
+                <option value="">Both Mids</option>
+                <option value="1" {% if selected_mid_no == "1" %}selected{% endif %}>Mid 1</option>
+                <option value="2" {% if selected_mid_no == "2" %}selected{% endif %}>Mid 2</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Sem</label>
+            <select name="semester">
+                <option value="">All Semesters</option>
+                {% for s in semesters %}
+                <option value="{{ s }}" {% if selected_semester == s|stringformat:"s" %}selected{% endif %}>Sem {{ s }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Subject</label>
+            <select name="subject">
+                <option value="">All Subjects</option>
+                {% for sub_name in all_subjects %}
+                <option value="{{ sub_name }}" {% if selected_subject == sub_name %}selected{% endif %}>{{ sub_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn-filter">Filter</button>
+            <a href="{% url 'all_students_mid_marks' %}" class="btn-reset">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="marks-table-container" style="overflow-x: auto;">
+    <table class="marks-table">
+        <thead>
+            <tr>
+                <th rowspan="2" style="border-right: 1px solid #e2e8f0;">Roll No</th>
+                <th rowspan="2" style="border-right: 1px solid #e2e8f0;">Name</th>
+                <th rowspan="2" style="border-right: 1px solid #e2e8f0;">Mid</th>
+                {% for sub in subjects %}
+                <th colspan="4" style="text-align: center; border-right: 1px solid #e2e8f0; background: #f1f5f9;">
+                    {{ sub }}
+                </th>
+                {% endfor %}
+            </tr>
+            <tr>
+                {% for sub in subjects %}
+                <th style="font-size: 0.7rem; color: #64748b; text-align: center;">Marks</th>
+                <th style="font-size: 0.7rem; color: #64748b; text-align: center;">Asgn</th>
+                <th style="font-size: 0.7rem; color: #64748b; text-align: center;">Quiz</th>
+                <th style="font-size: 0.7rem; color: #64748b; text-align: center; border-right: 1px solid #e2e8f0;">Over
+                </th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in marks %}
+            <tr>
+                <td style="font-weight:600; border-right:1px solid #f1f5f9;">{{ row.roll_no }}</td>
+                <td style="border-right:1px solid #f1f5f9; white-space:nowrap;">{{ row.name }}</td>
+                <td style="border-right:1px solid #f1f5f9;">
+                    <span class="badge badge-mid">{{ row.mid_no }}</span>
+                </td>
+                {% for sm in row.marks_list %}
+                <td style="text-align:center; color:#334155;">{{ sm.gained|default:"-" }}</td>
+                <td style="text-align:center; color:#64748b;">{{ sm.assignment|default:"-" }}</td>
+                <td style="text-align:center; color:#64748b;">{{ sm.quiz|default:"-" }}</td>
+                <td style="text-align:center; font-weight:700; color:#2563eb; border-right:1px solid #f1f5f9;">
+                    {{ sm.overall|default:"-" }}
+                </td>
+                {% endfor %}
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="{{ total_cols|default:10 }}" style="text-align:center; padding:50px; color:#64748b;">
+                    No marks found matching your filters.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div style="margin-top: 20px;">
+    <a href="{% url 'faculty_dashboard' %}" style="text-decoration: none; color: #64748b; font-weight: 500;">&larr; Back
+        to Dashboard</a>
+</div>
+{% endblock %}

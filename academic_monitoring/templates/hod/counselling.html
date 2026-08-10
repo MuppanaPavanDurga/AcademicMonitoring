@@ -3,50 +3,66 @@
 
 {% block content %}
 
-<h2>Counselling Overview</h2>
+<div class="page-header">
+    <h2 class="page-title">Counselling Overview</h2>
+</div>
 
 <!-- FACULTY LIST -->
 <div class="card">
-    <h3>Available Faculty</h3>
-    <ul>
-        {% for faculty in faculties %}
+    <div class="card-header">
+        Available Faculty
+    </div>
+    <div class="card-body">
+        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px;">
+            {% for faculty in faculties %}
             <li>
-                <a href="{% url 'hod_counselling_detail' faculty.id %}">
+                <a href="{% url 'hod_counselling_detail' faculty.id %}" class="badge"
+                    style="background-color: var(--bg-main); color: var(--primary); text-decoration: none; font-size: 0.9rem; padding: 0.5rem 1rem; border: 1px solid var(--border-color); display: inline-block;">
                     {{ faculty.user.username }}
                 </a>
             </li>
-        {% endfor %}
-    </ul>
+            {% endfor %}
+        </ul>
+    </div>
 </div>
 
 <!-- STUDENT LIST (ONLY WHEN FACULTY SELECTED) -->
 {% if selected_faculty %}
 <div class="card">
-    <h3>Students Assigned to {{ selected_faculty.user.username }}</h3>
+    <div class="card-header">
+        Students Assigned to {{ selected_faculty.user.username }}
+    </div>
+    <div class="card-body">
 
-    {% if students_data %}
+        {% if students_data %}
         {% for item in students_data %}
-            <div style="margin-bottom:15px;">
-                <b>Student:</b> {{ item.student.roll_no }}
+        <div style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+            <h4 style="margin-bottom: 10px; color: var(--text-main);">
+                <span style="color: var(--text-muted); font-weight: 500;">Student:</span> {{ item.student.roll_no }}
+            </h4>
 
-                <ul>
-                    {% for r in item.remarks %}
-                        <li>
-                            <b>{{ r.date }}</b> – {{ r.remark }}
-                        </li>
-                    {% empty %}
-                        <li>No counselling remarks yet.</li>
-                    {% endfor %}
-                </ul>
-            </div>
+            <ul style="padding-left: 20px; color: var(--text-main);">
+                {% for r in item.remarks %}
+                <li style="margin-bottom: 8px;">
+                    <strong style="color: var(--primary);">{{ r.date }}</strong> – {{ r.remark }}
+                </li>
+                {% empty %}
+                <li style="color: var(--text-muted); list-style: none; margin-left: -20px;">No counselling remarks yet.
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
         {% endfor %}
-    {% else %}
-        <p>No students assigned.</p>
-    {% endif %}
+        {% else %}
+        <p style="color: var(--text-muted);">No students assigned.</p>
+        {% endif %}
+    </div>
 </div>
 {% else %}
 <div class="card">
-    <p>Select a faculty to view counselling details.</p>
+    <div class="card-body" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+        <p>Select a faculty to view counselling details.</p>
+    </div>
 </div>
 {% endif %}
 

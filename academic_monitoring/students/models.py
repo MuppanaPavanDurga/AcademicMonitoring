@@ -6,37 +6,85 @@ class StudentProfile(models.Model):
     roll_no = models.CharField(max_length=20, unique=True)
     department = models.CharField(max_length=50)
     section = models.CharField(max_length=10)
+    
+    # NLP-friendly fields (Safe Migration)
+    department_fk = models.ForeignKey('academic_core.Department', on_delete=models.SET_NULL, null=True, blank=True)
+    section_fk = models.ForeignKey('academic_core.Section', on_delete=models.SET_NULL, null=True, blank=True)
+    batch = models.ForeignKey('academic_core.Batch', on_delete=models.SET_NULL, null=True, blank=True)
+    
+    GENDER_CHOICES = (
+        ('Male', 'Male'),
+        ('Female', 'Female'),
+        ('Other', 'Other'),
+    )
+    gender = models.CharField(max_length=10, choices=GENDER_CHOICES, null=True, blank=True)
+    
+    STATUS_CHOICES = (
+        ('Promoted', 'Promoted'),
+        ('Detained', 'Detained'),
+        ('Graduated', 'Graduated'),
+    )
+    academic_status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Promoted')
+
     email = models.CharField(max_length=30)
     mobile_no = models.CharField(max_length=15, null=True, blank=True)
     is_graduated = models.BooleanField(default=False)
 
+    # Pre-calculated fields for high-performance NLP querying
+    cumulative_gpa = models.FloatField(default=0.0)
+    cumulative_backlogs = models.IntegerField(default=0)
+    overall_attendance = models.FloatField(default=0.0)
+
+    def recalculate_academic_metrics(self):
+        """
+        Single source of truth for student metrics.
+        Called by signals and management commands.
+        """
+        from django.db.models import Avg, Sum
+        
+        # 1. Calculate Backlogs (Total across all verified semesters)
+        valid_sem_nos = self.semester_set.values_list('semester_no', flat=True)
+        self.cumulative_backlogs = self.summaries.filter(
+            semester_no__in=valid_sem_nos
+        ).aggregate(total=Sum('backlog_count'))['total'] or 0
+
+        # 2. Calculate CGPA (Weighted average of SGPA by credits)
+        # Assuming Semester model holds the actual credit info
+        semester_data = self.semester_set.filter(acquired_credits__gt=0)
+        total_points = sum(s.cgpa * s.acquired_credits for s in semester_data)
+        total_credits = sum(s.acquired_credits for s in semester_data)
+        self.cumulative_gpa = round(total_points / total_credits, 2) if total_credits > 0 else 0.0
+
+        # 3. Overall Attendance (Current Semester / Active Period)
+        attendance_data = self.periodattendance_set.aggregate(
+            total=models.Count('id'),
+            present=models.Count('id', filter=models.Q(status='PRESENT'))
+        )
+        if attendance_data['total'] > 0:
+            self.overall_attendance = round((attendance_data['present'] / attendance_data['total']) * 100, 2)
+        else:
+            self.overall_attendance = 0.0
+
+        self.save(update_fields=['cumulative_gpa', 'cumulative_backlogs', 'overall_attendance'])
 
     @property
     def current_semester(self):
         """
         Returns the student's latest semester object.
         """
-        # Avoid circular import by importing inside method if needed, 
-        # but Semester is in same app (though defined below). 
-        # Models defined below cannot be referenced directly by class name if not string.
-        # But 'Semester' is defined in this file. 
-        # We can use "Semester" string or method approach.
         return self.semester_set.order_by("-semester_no").first()
+
+    current_semester_no = models.IntegerField(default=1)
 
     @property
     def pursuing_year(self):
         """
-        Returns the pursuing year based on the current semester.
+        Returns the pursuing year based on the current_semester_no.
         """
         if self.is_graduated:
             return "Graduated"
 
-        latest_sem = self.current_semester
-
-        if not latest_sem:
-            return "Not Started"
-        
-        sem = latest_sem.semester_no
+        sem = self.current_semester_no
         
         if sem in [1, 2]:
             return "1st Year"
@@ -52,13 +100,41 @@ class StudentProfile(models.Model):
 
     def __str__(self):
         return self.roll_no
+
+class StudentSemesterSummary(models.Model):
+    """
+    Summary table for fast NLP querying.
+    """
+    student = models.ForeignKey(StudentProfile, on_delete=models.CASCADE, related_name="summaries")
+    semester_no = models.IntegerField()
+    sgpa = models.FloatField(default=0.0)
+    cgpa = models.FloatField(default=0.0)
+    attendance_percentage = models.FloatField(default=0.0)
+    backlog_count = models.IntegerField(default=0)
+    last_updated = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("student", "semester_no")
+        verbose_name_plural = "Student Semester Summaries"
+
+    def __str__(self):
+        return f"{self.student.roll_no} - Sem {self.semester_no} Summary"
 class AcademicRecord(models.Model):
     student = models.ForeignKey(StudentProfile, on_delete=models.CASCADE)
     attendance_percentage = models.FloatField()
-    internal_marks = models.FloatField()
-    mid_sem_marks = models.FloatField()
-    previous_gpa = models.FloatField()
-    engagement_score = models.FloatField()
+    internal_marks = models.FloatField(default=0.0)
+    mid_sem_marks = models.FloatField(default=0.0)
+    previous_gpa = models.FloatField(default=0.0)
+    engagement_score = models.FloatField(default=0.0)
+    
+    # New fields for updated bulk prediction
+    previous_sgpa = models.FloatField(default=0.0)
+    cgpa = models.FloatField(default=0.0)
+    total_subjects = models.IntegerField(default=0)
+    backlogs = models.IntegerField(default=0)
+    total_credits = models.FloatField(default=0.0)
+    acquired_credits = models.FloatField(default=0.0)
+    latest_result = models.IntegerField(default=1, help_text="1 for Pass, 0 for Fail")
 
     def __str__(self):
         return self.student.roll_no

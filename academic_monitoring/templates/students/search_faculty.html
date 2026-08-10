@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Search Faculty{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1 class="page-title">Search Faculty</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+
+        <!-- Search Form -->
+        <form method="GET" action="." style="display: flex; gap: 10px; margin-bottom: 2rem;">
+            <input type="text" name="q" value="{{ query }}"
+                placeholder="Enter subject name (e.g. Python, Java, Data Structures)"
+                style="flex: 1; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+            <button type="submit" class="btn-primary" style="padding: 0 2rem;">Search</button>
+        </form>
+
+        <!-- Results -->
+        {% if query %}
+        <h3 style="font-size: 1.1rem; color: var(--text-main); margin-bottom: 1rem;">
+            Search Results for "{{ query }}"
+        </h3>
+
+        {% if faculties %}
+        <div class="faculty-list-container">
+            {% for faculty in faculties %}
+            <div class="faculty-list-item"
+                style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 10px; background-color: white;">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div
+                        style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                        {{ faculty.user.first_name|first }}
+                    </div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 1rem;">
+                            {{ faculty.user.first_name|default:faculty.user.username }}
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">{{ faculty.department }}</div>
+                    </div>
+                </div>
+
+                <a href="{% url 'request_mentorship' faculty.id %}" class="btn-primary"
+                    style="padding: 0.5rem 1.5rem; font-size: 0.9rem;">
+                    Request Help
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div
+            style="padding: 2rem; text-align: center; color: var(--text-muted); background: #f8fafc; border-radius: var(--radius-md);">
+            No faculty found teaching "{{ query }}".
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: var(--text-light);">
+            <div style="font-size: 2rem; margin-bottom: 10px;">🔍</div>
+            <p>Enter a subject name above to find faculty members who teach it.</p>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

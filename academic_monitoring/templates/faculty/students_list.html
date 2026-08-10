@@ -3,36 +3,38 @@
 
 {% block content %}
 
-<div class="page-container">
+<!-- Header + Search -->
+<div class="page-header">
+    <h2 class="page-title">
+        Students – {{ faculty.department }} Department
+    </h2>
 
-    <!-- Header + Search -->
-    <div class="page-header">
-        <h2 class="page-title">
-            Students – {{ faculty.department }} Department
-        </h2>
-
-        <div style="display:flex; gap:10px;">
-            <select id="yearFilter" class="search-input" style="width:150px;" onchange="searchStudents()">
-                <option value="">All Years</option>
-                <option value="1">1st Year</option>
-                <option value="2">2nd Year</option>
-                <option value="3">3rd Year</option>
-                <option value="4">4th Year</option>
-            </select>
-            <input type="text" id="searchInput" class="search-input" placeholder="Search by Roll No or Name"
-                onkeyup="searchStudents()">
-        </div>
-
+    <div style="display:flex; gap:10px;">
+        <select id="yearFilter" class="search-input"
+            style="width:150px; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);"
+            onchange="searchStudents()">
+            <option value="">All Years</option>
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+        </select>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by Roll No or Name"
+            style="padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);"
+            onkeyup="searchStudents()">
     </div>
 
-    <!-- Students Table -->
-    <div class="faculty-card">
-        <div class="faculty-card-header">
-            Department Students
-        </div>
+</div>
 
-        <div class="faculty-card-body">
-            <table class="faculty-table">
+<!-- Students Table -->
+<div class="card">
+    <div class="card-header">
+        Department Students
+    </div>
+
+    <div class="card-body" style="padding: 0;">
+        <div style="overflow-x: auto;">
+            <table class="styled-table" style="margin: 0;">
                 <thead>
                     <tr>
                         <th>Roll No</th>
@@ -40,8 +42,6 @@
                         <th>Department</th>
                         <th>Year</th>
                         <th>Section</th>
-
-
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -50,20 +50,20 @@
                     {% for student in students %}
                     <tr>
                         <td>{{ student.roll_no }}</td>
-                        <td>{{ student.user.first_name }}</td>
+                        <td style="font-weight: 600;">{{ student.user.first_name }}</td>
                         <td>{{ student.department }}</td>
                         <td>{{ student.pursuing_year }}</td>
                         <td>{{ student.section }}</td>
-
                         <td>
-                            <a href="{% url 'faculty_student_detail' student.id %}" class="view-btn">
+                            <a href="{% url 'faculty_student_detail' student.id %}" class="btn-primary"
+                                style="padding: 0.25rem 0.75rem; font-size: 0.85rem;">
                                 View
                             </a>
                         </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="6" class="empty-text">
+                        <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">
                             No students found
                         </td>
                     </tr>
@@ -73,15 +73,8 @@
             </table>
         </div>
     </div>
-
-    <!-- Back Link -->
-    <div class="back-link">
-        <a href="{% url 'faculty_dashboard' %}">
-            ← Back to Dashboard
-        </a>
-    </div>
-
 </div>
+
 
 <!-- 🔍 LIVE SEARCH SCRIPT -->
 <script>
@@ -99,7 +92,7 @@
                 if (data.students.length === 0) {
                     tbody.innerHTML = `
                     <tr>
-                        <td colspan="5" class="empty-text">
+                        <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">
                             No students found
                         </td>
                     </tr>
@@ -111,14 +104,12 @@
                     tbody.innerHTML += `
                     <tr>
                         <td>${s.roll_no}</td>
-                        <td>${s.name}</td>
+                        <td style="font-weight: 600;">${s.name}</td>
                         <td>${s.department}</td>
                         <td>${s.year}</td>
                         <td>${s.section}</td>
-
-
                         <td>
-                            <a href="/faculty/students/${s.id}/" class="view-btn">
+                            <a href="/faculty/students/${s.id}/" class="btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.85rem;">
                                 View
                             </a>
                         </td>

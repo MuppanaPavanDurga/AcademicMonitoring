@@ -3,24 +3,25 @@
 
 {% block content %}
 
-<div class="page-container">
-
+<div class="page-header">
     <h2 class="page-title">Counselling Students</h2>
+</div>
 
-    <div class="faculty-card">
+<div class="card">
 
-        <div class="faculty-card-header">
-            Assigned Counselling Students
-        </div>
+    <div class="card-header">
+        Assigned Counselling Students
+    </div>
 
-        <div class="faculty-card-body">
-
-            <table class="faculty-table">
+    <div class="card-body" style="padding: 0;">
+        <div style="overflow-x: auto;">
+            <table class="styled-table" style="margin: 0;">
                 <thead>
                     <tr>
                         <th>Roll No</th>
                         <th>Name</th>
                         <th>Section</th>
+                        <th>Risk Status</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -29,34 +30,35 @@
                     {% for student in students %}
                     <tr>
                         <td>{{ student.roll_no }}</td>
-                        <td>{{ student.user.first_name }}</td>
+                        <td style="font-weight: 600;">{{ student.user.first_name }}</td>
                         <td>{{ student.section }}</td>
                         <td>
-                            <a href="{% url 'faculty_student_detail' student.id %}"
-                               class="view-btn">
+                            {% if student.academic_risk %}
+                            <span class="badge badge-{{ student.academic_risk.risk_level|lower }}">
+                                {{ student.academic_risk.risk_level }}
+                            </span>
+                            {% else %}
+                            <span class="text-muted" style="font-size: 0.85rem;">Not Calculated</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'faculty_student_detail' student.id %}" class="btn-primary"
+                                style="padding: 0.25rem 0.75rem; font-size: 0.85rem;">
                                 View Remarks
                             </a>
                         </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="4" class="empty-text">
+                        <td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-muted);">
                             No counselling students yet
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
-
         </div>
     </div>
-
-    <div class="back-link">
-        <a href="{% url 'faculty_dashboard' %}">
-            ← Back to Dashboard
-        </a>
-    </div>
-
 </div>
 
 {% endblock %}

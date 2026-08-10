@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Faculty Help{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h2 class="page-title">Subject Assistance</h2>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        Faculty for Failed Subjects
+    </div>
+    <div class="card-body">
+
+        {% if no_failures %}
+        <div style="text-align: center; padding: 2rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🎉</div>
+            <h3 style="color: var(--success);">Congratulations!</h3>
+            <p style="color: var(--text-muted);">You have no failed subjects. Keep up the great work!</p>
+        </div>
+        {% else %}
+        {% if help_map %}
+        {% for subject, faculties in help_map.items %}
+        <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.5rem;">
+            <h3 style="color: var(--danger); font-size: 1.1rem; margin-bottom: 1rem;">
+                {{ subject }}
+            </h3>
+
+            {% if faculties %}
+            <div class="faculty-list-container">
+                {% for faculty in faculties %}
+                <div class="faculty-list-item"
+                    style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 10px; background-color: white;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div
+                            style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                            {{ faculty.user.first_name|first }}
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; font-size: 1rem;">
+                                {{ faculty.user.first_name|default:faculty.user.username }}
+                            </div>
+                            <div style="font-size: 0.85rem; color: var(--text-muted);">{{ faculty.department }}</div>
+                        </div>
+                    </div>
+
+                    <a href="{% url 'request_mentorship' faculty.id %}" class="btn-primary"
+                        style="padding: 0.5rem 1.5rem; font-size: 0.9rem;">
+                        Request Help
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color: var(--text-muted); font-style: italic;">
+                No faculty specifically assigned for this subject yet. Please contact your HOD.
+            </p>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+            <p>You have failed subjects, but no matching faculty details were found for them.</p>
+        </div>
+        {% endif %}
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

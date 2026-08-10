@@ -1,266 +1,881 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% load static %}
+{% block title %}CampusAI - Academic Monitoring Platform{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <title>Academic Monitoring & Mentorship System</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block content %}
 
-    <style>
-        /* RESET */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: "Segoe UI", Arial, sans-serif;
+<style>
+    /* ===== Animated Background ===== */
+
+    body {
+        margin: 0;
+        font-family: 'Inter', system-ui, sans-serif;
+        background: linear-gradient(-45deg, #eef2ff, #f0f9ff, #f8fafc, #ecfeff);
+        background-size: 400% 400%;
+        animation: gradientBG 12s ease infinite;
+    }
+
+    @keyframes gradientBG {
+        0% {
+            background-position: 0% 50%
         }
 
-        /* BODY */
-        body {
-            background-color: #f5f5f5;
-            color: #333;
+        50% {
+            background-position: 100% 50%
         }
 
-        /* NAVBAR */
-        .navbar {
-            background-color: #ffffff;
-            padding: 18px 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #ddd;
+        100% {
+            background-position: 0% 50%
+        }
+    }
+
+    /* ===== HERO BACKGROUND GRID ===== */
+
+    .hero {
+        position: relative;
+        min-height: 95vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    /* animated grid background */
+    .hero::before {
+        content: "";
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background-image:
+            linear-gradient(rgba(99, 102, 241, 0.15) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(99, 102, 241, 0.15) 1px, transparent 1px);
+        background-size: 60px 60px;
+        animation: gridMove 20s linear infinite;
+        z-index: 0;
+    }
+
+    @keyframes gridMove {
+        from {
+            transform: translateY(0)
         }
 
-        .navbar h2 {
-            color: #444;
+        to {
+            transform: translateY(60px)
+        }
+    }
+
+    /* glow behind card */
+    .hero-glow {
+        position: absolute;
+        width: 700px;
+        height: 700px;
+        background: radial-gradient(circle, rgba(79, 70, 229, 0.25), transparent 70%);
+        filter: blur(80px);
+        animation: rotateGlow 18s linear infinite;
+    }
+
+    @keyframes rotateGlow {
+        from {
+            transform: rotate(0deg)
         }
 
-        .nav-links a {
-            margin-left: 20px;
-            text-decoration: none;
-            color: #555;
-            font-weight: 500;
+        to {
+            transform: rotate(360deg)
+        }
+    }
+
+    /* main glass card */
+    .hero-box {
+        position: relative;
+        z-index: 2;
+        background: rgba(255, 255, 255, 0.55);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        padding: 70px 60px;
+        border-radius: 28px;
+        max-width: 760px;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.18);
+        animation: fadeUp 1s ease;
+    }
+
+    @keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px)
         }
 
-        .nav-links a:hover {
-            color: #000;
+        to {
+            opacity: 1;
+            transform: translateY(0)
+        }
+    }
+
+    /* animated typing title */
+    .hero-title {
+        font-size: 46px;
+        font-weight: 700;
+        color: #1f2937;
+        overflow: hidden;
+        white-space: nowrap;
+        border-right: 3px solid #4f46e5;
+        width: 0;
+        animation: typing 3s steps(40, end) forwards, blink 1s infinite;
+    }
+
+    @keyframes typing {
+        to {
+            width: 100%
+        }
+    }
+
+    @keyframes blink {
+        50% {
+            border-color: transparent
+        }
+    }
+
+    /* pulse button */
+
+    .cta-btn {
+        background: #4f46e5;
+        color: white;
+        padding: 15px 34px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-block;
+        margin-top: 20px;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(79, 70, 229, .5)
         }
 
-        /* HERO SECTION */
-        .hero {
-            background-color: #eeeeee;
-            text-align: center;
-            padding: 80px 20px;
+        70% {
+            box-shadow: 0 0 0 18px rgba(79, 70, 229, 0)
         }
 
-        .hero h1 {
-            font-size: 40px;
-            margin-bottom: 20px;
-            color: #333;
+        100% {
+            box-shadow: 0 0 0 0 rgba(79, 70, 229, 0)
+        }
+    }
+
+
+    .blob2 {
+        background: rgba(16, 185, 129, 0.25);
+        right: -100px;
+        top: 100px;
+        animation-delay: 3s;
+    }
+
+    .blob1 {
+        left: -120px;
+        bottom: -100px;
+    }
+
+    @keyframes float {
+
+        0%,
+        100% {
+            transform: translateY(0px)
         }
 
-        .hero p {
-            font-size: 18px;
-            color: #555;
-            max-width: 800px;
-            margin: auto;
+        50% {
+            transform: translateY(-60px)
+        }
+    }
+
+
+    .badge {
+        background: #6366f1;
+        color: white;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        margin-bottom: 20px;
+        display: inline-block;
+    }
+
+    .hero-title {
+        font-size: 44px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: #111827;
+    }
+
+    .hero-sub {
+        font-size: 18px;
+        color: #374151;
+        margin-bottom: 30px;
+    }
+
+    /* glowing button */
+
+    .cta-btn {
+        background: #4f46e5;
+        color: white;
+        padding: 15px 34px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        position: relative;
+        transition: .3s;
+        box-shadow: 0 0 0 rgba(79, 70, 229, .7);
+    }
+
+    .cta-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 25px rgba(79, 70, 229, .45);
+    }
+
+    /* ===== SECTION ===== */
+
+    .section {
+        padding: 90px 0;
+        width: 90%;
+        max-width: 1150px;
+        margin: auto;
+    }
+
+    /* reveal animation */
+
+    .reveal {
+        opacity: 0;
+        transform: translateY(60px);
+        transition: all .8s ease;
+    }
+
+    .reveal.active {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* ===== FEATURES ===== */
+
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 25px;
+    }
+
+    .card {
+        background: white;
+        padding: 30px;
+        border-radius: 18px;
+        text-align: center;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+        transition: .3s;
+    }
+
+    .card:hover {
+        transform: translateY(-10px) scale(1.02);
+    }
+
+    .icon {
+        font-size: 42px;
+        margin-bottom: 10px;
+    }
+
+    /* ===== COUNTERS ===== */
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 25px;
+        text-align: center;
+    }
+
+    .counter {
+        font-size: 40px;
+        font-weight: 700;
+        color: #4f46e5;
+    }
+
+    /* ===== WORKFLOW ===== */
+
+    .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+    }
+
+    .step {
+        background: white;
+        padding: 22px;
+        border-radius: 14px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        font-weight: 600;
+    }
+
+    .alumni-input {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+    }
+
+    /* ===== FOOTER ===== */
+
+    footer {
+        text-align: center;
+        padding: 40px;
+        color: #6b7280;
+        margin-top: 60px;
+    }
+
+    /* ===== IMPACT SECTION ===== */
+
+    .impact-section {
+        margin-top: 80px;
+        padding: 90px 20px;
+        position: relative;
+    }
+
+    /* gradient background blob */
+    .impact-section::before {
+        content: "";
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.25), transparent 70%);
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        filter: blur(120px);
+        z-index: 0;
+    }
+
+    .impact-title {
+        text-align: center;
+        font-size: 34px;
+        font-weight: 700;
+        margin-bottom: 60px;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* card layout */
+    .impact-wrapper {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 30px;
+        max-width: 1100px;
+        margin: auto;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* individual stat cards */
+    .impact-card {
+        background: rgba(255, 255, 255, 0.65);
+        backdrop-filter: blur(14px);
+        border-radius: 18px;
+        padding: 35px 20px;
+        text-align: center;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+        transition: .35s;
+        border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .impact-card:hover {
+        transform: translateY(-12px) scale(1.03);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.18);
+    }
+
+    /* icons */
+    .impact-icon {
+        font-size: 42px;
+        margin-bottom: 10px;
+    }
+
+    /* animated numbers */
+    .counter {
+        font-size: 44px;
+        font-weight: 700;
+        color: #4f46e5;
+        margin-bottom: 5px;
+    }
+
+    /* ===== WORKFLOW SECTION ===== */
+
+    .workflow-section {
+        padding: 110px 20px;
+        position: relative;
+    }
+
+    .workflow-title {
+        text-align: center;
+        font-size: 36px;
+        font-weight: 700;
+        margin-bottom: 70px;
+    }
+
+    /* container */
+
+    .workflow-container {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    /* horizontal line */
+
+    .workflow-line {
+        position: absolute;
+        top: 35px;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(to right, #c7d2fe, #6366f1);
+        z-index: 0;
+        border-radius: 10px;
+    }
+
+    /* moving pulse */
+
+    .pulse {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        background: #4f46e5;
+        border-radius: 50%;
+        top: -5px;
+        animation: movePulse 6s linear infinite;
+        box-shadow: 0 0 12px #6366f1;
+    }
+
+    @keyframes movePulse {
+        from {
+            left: 0
         }
 
-        .hero-buttons {
-            margin-top: 30px;
+        to {
+            left: 100%
         }
+    }
 
-        .btn-primary,
-        .btn-secondary {
-            padding: 12px 26px;
-            text-decoration: none;
-            margin: 10px;
-            border-radius: 5px;
-            font-weight: 500;
-            display: inline-block;
-        }
+    /* steps */
 
-        .btn-primary {
-            background-color: #555;
-            color: #fff;
-        }
+    .workflow-step {
+        position: relative;
+        text-align: center;
+        width: 150px;
+        z-index: 2;
+    }
 
-        .btn-primary:hover {
-            background-color: #333;
-        }
+    /* circles */
 
-        .btn-secondary {
-            background-color: #fff;
-            color: #555;
-            border: 1px solid #999;
-        }
+    .circle {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: white;
+        border: 4px solid #6366f1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        font-weight: 700;
+        margin: auto;
+        margin-bottom: 12px;
+        transition: .35s;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    }
 
-        .btn-secondary:hover {
-            background-color: #ddd;
-        }
+    /* hover glow */
 
-        /* FEATURES */
-        .features {
-            padding: 70px 40px;
-            background-color: #ffffff;
-        }
+    .workflow-step:hover .circle {
+        transform: scale(1.15);
+        background: #6366f1;
+        color: white;
+        box-shadow: 0 0 25px rgba(99, 102, 241, .7);
+    }
 
-        .features h2 {
-            text-align: center;
-            margin-bottom: 50px;
-            color: #444;
-        }
+    .workflow-step h4 {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1f2937;
+    }
 
-        .feature-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 25px;
-        }
+    /* ===== ALUMNI SECTION ===== */
 
-        .feature-card {
-            background-color: #f7f7f7;
-            padding: 30px;
-            border-radius: 8px;
-            border: 1px solid #ddd;
-        }
+    .alumni-section {
+        margin-top: 100px;
+        padding: 80px 20px;
+    }
 
-        .feature-card h3 {
-            margin-bottom: 15px;
-            color: #333;
-        }
+    .alumni-title {
+        text-align: center;
+        color: #7fafee;
+        font-size: 34px;
+        font-weight: 700;
+        margin-bottom: 45px;
+    }
 
-        .feature-card p {
-            color: #555;
-        }
+    /* main panel (THIS fixes your issue) */
+    .alumni-panel {
+        max-width: 1100px;
+        margin: auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
 
-        /* ALUMNI SECTION */
-        .about {
-            background-color: #eeeeee;
-            padding: 70px 20px;
-        }
+        background: linear-gradient(135deg, #eef2ff, #f8fafc);
+        padding: 50px;
+        border-radius: 24px;
 
-        .about-container {
-            max-width: 500px;
-            margin: auto;
-            background-color: #ffffff;
-            padding: 40px;
-            border-radius: 8px;
-            border: 1px solid #ccc;
-        }
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+        position: relative;
+    }
 
-        .about-container h2 {
-            text-align: center;
-            margin-bottom: 30px;
-            color: #444;
-        }
+    /* divider line between text & form */
+    .alumni-panel::before {
+        content: "";
+        position: absolute;
+        top: 50px;
+        bottom: 50px;
+        left: 50%;
+        width: 1px;
+        background: linear-gradient(to bottom, transparent, #c7d2fe, transparent);
+    }
 
-        .about-container input {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 15px;
-            border-radius: 4px;
-            border: 1px solid #bbb;
-        }
+    /* LEFT TEXT */
 
-        .about-container button {
-            width: 100%;
-            padding: 12px;
-            background-color: #555;
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            cursor: pointer;
-        }
+    .alumni-info h3 {
+        font-size: 24px;
+        margin-bottom: 12px;
+        color: #1e293b;
+    }
 
-        .about-container button:hover {
-            background-color: #333;
-        }
+    .alumni-desc {
+        color: #475569;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
 
-        /* FOOTER */
-        .footer {
-            background-color: #ffffff;
-            text-align: center;
-            padding: 18px;
-            border-top: 1px solid #ddd;
-            color: #555;
-        }
-    </style>
-</head>
+    .alumni-list {
+        list-style: none;
+        padding: 0;
+    }
 
-<body>
+    .alumni-list li {
+        margin-bottom: 12px;
+        padding-left: 28px;
+        position: relative;
+        color: #334155;
+    }
 
-    <!-- NAVBAR -->
-    <div class="navbar">
-        <h2>Academic Monitoring System</h2>
-        <div class="nav-links">
-            <a href="/">Home</a>
-            <a href="/login/">Login</a>
-        </div>
-    </div>
+    /* check icon */
+    .alumni-list li::before {
+        content: "✔";
+        position: absolute;
+        left: 0;
+        color: #6366f1;
+        font-weight: bold;
+    }
 
-    <!-- HERO -->
-    <div class="hero">
-        <h1>Intelligent Academic Monitoring & Mentorship</h1>
-        <p>
-            Predict student performance early, empower faculty with insights,
-            and enable effective mentorship through a smart academic platform.
+    /* RIGHT FORM CARD */
+
+    .alumni-form-card {
+        background: white;
+        padding: 35px;
+        border-radius: 18px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .alumni-form-card input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 14px;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+        background: #f9fafb;
+    }
+
+    .alumni-form-card input:focus {
+        outline: none;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, .2);
+        background: white;
+    }
+
+    .alumni-form-card button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #6366f1, #818cf8);
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .25s;
+    }
+
+    .alumni-form-card button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(99, 102, 241, .3);
+    }
+</style>
+
+<!-- HERO -->
+<div class="hero">
+
+    <div class="hero-glow"></div>
+
+    <div class="hero-box">
+        <div class="badge">AI Powered Campus Platform</div>
+
+        <h1 class="hero-title">
+            Predict Academic Risk Before It Happens
+        </h1>
+
+        <p class="hero-sub">
+            The platform analyzes attendance, marks and behavior patterns to detect struggling students early,
+            notify faculty & parents instantly, and automatically connect mentors to improve outcomes.
         </p>
-        <div class="hero-buttons">
-            <a href="/login/" class="btn-primary">Get Started</a>
-            <a href="#features" class="btn-secondary">Learn More</a>
-        </div>
+
+        {% if user.is_authenticated %}
+        {% if user.userprofile.role == 'STUDENT' %}
+        <a href="{% url 'student_dashboard' %}" class="cta-btn">Go To Dashboard</a>
+        {% elif user.userprofile.role == 'FACULTY' %}
+        <a href="{% url 'faculty_dashboard' %}" class="cta-btn">Go To Dashboard</a>
+        {% elif user.userprofile.role == 'HOD' %}
+        <a href="{% url 'hod_dashboard' %}" class="cta-btn">Go To Dashboard</a>
+        {% elif user.userprofile.role == 'ALUMNI' %}
+        <a href="{% url 'alumni_dashboard' %}" class="cta-btn">Go To Dashboard</a>
+        {% else %}
+        <a href="{% url 'login' %}" class="cta-btn">Enter Portal</a>
+        {% endif %}
+        {% else %}
+        <a href="{% url 'login' %}" class="cta-btn">Enter Portal</a>
+        {% endif %}
     </div>
 
-    <!-- FEATURES -->
-    <div class="features" id="features">
-        <h2>Key Features</h2>
+</div>
+<!-- <div style="margin-top:-5px;">
+<svg viewBox="0 0 1440 150">
+  <path fill="#ffffff" fill-opacity="1"
+    d="M0,96L80,101.3C160,107,320,117,480,112C640,107,800,85,960,69.3C1120,53,1280,43,1360,37.3L1440,32L1440,160L1360,160C1280,160,1120,160,960,160C800,160,640,160,480,160C320,160,160,160,80,160L0,160Z">
+  </path>
+</svg>
+</div> -->
 
-        <div class="feature-grid">
-            <div class="feature-card">
-                <h3>📊 Performance Prediction</h3>
-                <p>ML models analyze attendance, marks, and past data to identify at-risk students early.</p>
-            </div>
 
-            <div class="feature-card">
-                <h3>👨‍🏫 Faculty Mentorship</h3>
-                <p>Students request mentorship and receive structured academic guidance.</p>
-            </div>
+<!-- FEATURES -->
+<div class="section reveal">
+    <h2 style="text-align:center;margin-bottom:50px;">Core Platform Capabilities</h2>
 
-            <div class="feature-card">
-                <h3>💬 Secure Chat</h3>
-                <p>One-to-one communication between students and mentors after approval.</p>
-            </div>
-
-            <div class="feature-card">
-                <h3>📈 Visual Dashboards</h3>
-                <p>Role-based dashboards for Students, Faculty, and HODs.</p>
-            </div>
+    <div class="features">
+        <div class="card">
+            <div class="icon">📊</div>
+            <h3>Risk Prediction</h3>
+            <p>AI predicts failing students early.</p>
+        </div>
+        <div class="card">
+            <div class="icon">🔔</div>
+            <h3>Instant Alerts</h3>
+            <p>Automatic SMS & Email notifications.</p>
+        </div>
+        <div class="card">
+            <div class="icon">👨‍🏫</div>
+            <h3>Mentorship</h3>
+            <p>Faculty mentoring system.</p>
+        </div>
+        <div class="card">
+            <div class="icon">📈</div>
+            <h3>Analytics</h3>
+            <p>Performance dashboards.</p>
+        </div>
+        <div class="card">
+            <div class="icon">💬</div>
+            <h3>Private Chat</h3>
+            <p>Student-faculty communication.</p>
+        </div>
+        <div class="card">
+            <div class="icon">🎓</div>
+            <h3>Alumni Connect</h3>
+            <p>Career guidance from alumni.</p>
         </div>
     </div>
+</div>
 
-    <!-- ALUMNI -->
-    <div class="about">
-        <div class="about-container">
-            <h2>Alumni Registration</h2>
+<!-- WORKFLOW -->
+<section class="workflow-section">
+
+    <h2 class="workflow-title">How The System Works</h2>
+
+    <div class="workflow-container">
+
+        <div class="workflow-step">
+            <div class="circle">1</div>
+            <h4>Collect Attendance & Marks</h4>
+        </div>
+
+        <div class="workflow-step">
+            <div class="circle">2</div>
+            <h4>AI Model Analysis</h4>
+        </div>
+
+        <div class="workflow-step">
+            <div class="circle">3</div>
+            <h4>Risk Score Generated</h4>
+        </div>
+
+        <div class="workflow-step">
+            <div class="circle">4</div>
+            <h4>Alerts Sent</h4>
+        </div>
+
+        <div class="workflow-step">
+            <div class="circle">5</div>
+            <h4>Mentor Assigned</h4>
+        </div>
+
+        <div class="workflow-step">
+            <div class="circle">6</div>
+            <h4>Student Improves</h4>
+        </div>
+
+        <!-- moving pulse -->
+        <div class="workflow-line">
+            <span class="pulse"></span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- STATS -->
+<section class="impact-section">
+
+    <h2 class="impact-title">Platform Impact</h2>
+
+    <div class="impact-wrapper">
+
+        <div class="impact-card">
+            <div class="impact-icon">👨‍🎓</div>
+            <div class="counter" data-target="1200">0</div>
+            <p>Students Monitored</p>
+        </div>
+
+        <div class="impact-card">
+            <div class="impact-icon">🚨</div>
+            <div class="counter" data-target="350">0</div>
+            <p>Alerts Generated</p>
+        </div>
+
+        <div class="impact-card">
+            <div class="impact-icon">🧠</div>
+            <div class="counter" data-target="85">0</div>
+            <p>Prediction Accuracy %</p>
+        </div>
+
+        <div class="impact-card">
+            <div class="impact-icon">📈</div>
+            <div class="counter" data-target="40">0</div>
+            <p>Performance Improvement %</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="alumni-section">
+
+    <h2 class="alumni-title">Join Alumni Mentorship Network</h2>
+
+    <div class="alumni-panel">
+
+        <!-- LEFT SIDE -->
+        <div class="alumni-info">
+
+            <h3>Guide the Next Generation</h3>
+
+            <p class="alumni-desc">
+                Graduated students can mentor juniors, share industry experience,
+                and help students choose career paths.
+            </p>
+
+            <ul class="alumni-list">
+                <li>Verified Alumni Profile</li>
+                <li>Direct Student Interaction</li>
+                <li>Career Guidance Sessions</li>
+                <li>Recognition Certificate</li>
+            </ul>
+
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="alumni-form-card">
 
             <form method="post" action="{% url 'alumni_request' %}">
                 {% csrf_token %}
+
                 <input type="text" name="full_name" placeholder="Full Name" required>
                 <input type="text" name="roll_no" placeholder="Roll Number" required>
+                <input type="email" name="email" placeholder="Email Address" required>
                 <input type="text" name="department" placeholder="Department" required>
                 <input type="number" name="graduation_year" placeholder="Graduation Year" required>
 
-                <button type="submit">Submit Alumni Request</button>
+                <button type="submit">Register as Alumni</button>
+
             </form>
+
         </div>
+
     </div>
 
-    <!-- FOOTER -->
-    <div class="footer">
-        © 2026 Academic Monitoring & Mentorship System | Final Year Project
-    </div>
+</section>
 
-</body>
+<footer>
+    <p><b>AI-Based Early Warning System for Student Success</b></p>
+    <p>Final Year B.Tech Project | Ramachandra College of Engineering</p>
+</footer>
 
-</html>
+<!-- JS ANIMATIONS -->
+
+<script>
+
+    /* reveal animation */
+
+    function reveal() {
+        let reveals = document.querySelectorAll(".reveal");
+        for (let i = 0; i < reveals.length; i++) {
+            let windowHeight = window.innerHeight;
+            let elementTop = reveals[i].getBoundingClientRect().top;
+            if (elementTop < windowHeight - 100) {
+                reveals[i].classList.add("active");
+            }
+        }
+    }
+    window.addEventListener("scroll", reveal);
+
+    /* animated counters */
+
+    const counters = document.querySelectorAll('.counter');
+    counters.forEach(counter => {
+        const update = () => {
+            const target = +counter.getAttribute('data-target');
+            const c = +counter.innerText;
+            const inc = target / 80;
+            if (c < target) {
+                counter.innerText = Math.ceil(c + inc);
+                setTimeout(update, 25);
+            } else {
+                counter.innerText = target;
+            }
+        }
+        update();
+    });
+
+</script>
+
+{% endblock %}

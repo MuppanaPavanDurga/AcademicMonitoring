@@ -1,0 +1,152 @@
+{% if user.is_authenticated %}
+<!-- Firebase App (the core Firebase SDK) is always required and must be listed first -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<!-- Add SDKs for Firebase products that you want to use -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
+
+<script>
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+        apiKey: "AIzaSyB2A4rwvaWhjpHx8lm-O7O9hXwiyYwKLqc",
+        authDomain: "academicalert-4d02f.firebaseapp.com",
+        projectId: "academicalert-4d02f",
+        storageBucket: "academicalert-4d02f.firebasestorage.app",
+        messagingSenderId: "716364830842",
+        appId: "1:716364830842:web:e2353f19cf7463ef52c3c3"
+    };
+
+    // Force Localhost for better browser compatibility
+    if (window.location.hostname === '127.0.0.1') {
+        window.location.hostname = 'localhost';
+    }
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const messaging = firebase.messaging();
+
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/firebase-messaging-sw.js')
+            .then(function (registration) {
+                messaging.useServiceWorker(registration);
+
+                // Wait for the service worker to be active
+                console.log('DEBUG: Waiting for service worker to become active...');
+                const sw = registration.active || registration.installing || registration.waiting;
+
+                function getToken() {
+                    const vapidKey = 'BGvOzd18PIBGkLJ4oMDGtPnm5ERmifTQGgClw10kBtFjxsmjOWx0zt10cLMmB6WAuZAk9jZT8tdlVpZxMeT-NkU';
+
+                    if (Notification.permission === 'granted') {
+                        messaging.getToken({ vapidKey: vapidKey })
+                            .then(handleToken)
+                            .catch(handleError);
+                    } else if (Notification.permission === 'default') {
+                        Notification.requestPermission().then((permission) => {
+                            if (permission === 'granted') {
+                                getToken();
+                            }
+                        });
+                    }
+                }
+
+                function handleToken(currentToken) {
+                    if (currentToken) {
+                        sendTokenToServer(currentToken);
+                    }
+                }
+
+                function handleError(err) {
+                    console.error('FCM Token Error:', err);
+                }
+
+                if (registration.active) {
+                    getToken();
+                } else {
+                    sw.addEventListener('statechange', function (e) {
+                        if (e.target.state === 'activated') {
+                            getToken();
+                        }
+                    });
+                }
+            })
+            .catch(function (err) {
+                console.error('Service worker registration failed:', err);
+            });
+    }
+
+    function sendTokenToServer(token) {
+        fetch('/notifications/save-token/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ token: token })
+        })
+            .then(response => response.json())
+            .then(data => {
+                // Success
+            })
+            .catch((error) => {
+                console.error('Error saving token:', error);
+            });
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Handle incoming messages while the app is in the foreground
+    messaging.onMessage((payload) => {
+        const title = payload.notification?.title || payload.data?.title || 'New Message';
+        const body = payload.notification?.body || payload.data?.body || 'You have a new message.';
+
+        const notificationOptions = {
+            body: body,
+            icon: '/static/favicon.ico'
+        };
+
+        if (Notification.permission === 'granted') {
+            new Notification(title, notificationOptions);
+        }
+    });
+
+    // Cleanup token on logout
+    document.addEventListener('DOMContentLoaded', function () {
+        const logoutBtn = document.querySelector('.btn-nav-logout');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetUrl = this.href;
+
+                messaging.getToken().then(token => {
+                    if (token) {
+                        return fetch('/notifications/remove-token/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': getCookie('csrftoken')
+                            },
+                            body: JSON.stringify({ token: token })
+                        });
+                    }
+                }).finally(() => {
+                    window.location.href = targetUrl;
+                });
+            });
+        }
+    });
+</script>
+{% endif %}

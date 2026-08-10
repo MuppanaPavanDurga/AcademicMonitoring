@@ -1,21 +1,23 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.db.models import Max
+from django.contrib import messages
+from django.db.models import Max, Q
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
+from django.contrib.auth.models import User
 from django.http import JsonResponse
 from accounts.decorators import role_required
 
-from students.models import StudentProfile
+from students.models import StudentProfile, StudentAcademicRisk, Subject
+from students.utils import archive_student_attendance
 from faculty.models import (
     FacultyProfile,
     CounsellingAssignment,
     CounsellingRemark,
-    MentorshipRequest
+    MentorshipRequest,
+    FacultyTeachingSubject
 )
-from students.models import StudentAcademicRisk
 from students.services.xai_messages import generate_risk_message
 from alumni.models import AlumniProfile, AlumniFacultyChatMessage
-from django.db.models import Q
+from notifications.utils import send_push_notification, send_group_push_notification
 
 
 
@@ -97,27 +99,35 @@ def faculty_students_search(request):
 
 @login_required
 def faculty_student_detail(request, student_id):
-    faculty = FacultyProfile.objects.filter(user=request.user).first()
+    faculty = get_object_or_404(FacultyProfile, user=request.user)
 
+    # Allow viewing if student is in the same department
     student = get_object_or_404(
         StudentProfile,
         id=student_id,
-        counsellingassignment__faculty__user=request.user
+        department__iexact=faculty.department.strip()
     )
 
+    # Check if this faculty is the assigned counsellor
+    is_counselor = CounsellingAssignment.objects.filter(
+        student=student,
+        faculty=faculty
+    ).exists()
+
     remarks = CounsellingRemark.objects.filter(
-        faculty=faculty,
         student=student
     ).order_by("-date")
 
     if request.method == "POST":
-        text = request.POST.get("remark")
-        if text:
-            CounsellingRemark.objects.create(
-                faculty=faculty,
-                student=student,
-                remark=text
-            )
+        if is_counselor:
+            text = request.POST.get("remark")
+            if text:
+                CounsellingRemark.objects.create(
+                    faculty=faculty,
+                    student=student,
+                    remark=text
+                )
+        return redirect("faculty_student_detail", student_id=student.id)
 
     # 🔹 Fetch Risk Info
     risk = StudentAcademicRisk.objects.filter(student=student).first()
@@ -133,7 +143,8 @@ def faculty_student_detail(request, student_id):
             "student": student,
             "remarks": remarks,
             "risk": risk,
-            "risk_message": risk_message
+            "risk_message": risk_message,
+            "is_counselor": is_counselor
         }
     )
 
@@ -147,7 +158,7 @@ def faculty_student_detail(request, student_id):
 def faculty_counselling_students(request):
     students = StudentProfile.objects.filter(
         counsellingassignment__faculty__user=request.user
-    ).distinct()
+    ).select_related('academic_risk').distinct()
 
     return render(
         request,
@@ -360,14 +371,18 @@ def mark_period_attendance(request):
                 if status:
                     PeriodAttendance.objects.update_or_create(
                         student=s,
-                        faculty=request.user.facultyprofile,  # ✅ VERY IMPORTANT
+                        faculty=request.user.facultyprofile,
                         date=timezone.now().date(),
                         period=period,
                         defaults={"status": status}
                     )
 
-            # You may keep redirect OR remove it if using AJAX
-            return redirect("mark_period_attendance")
+            msg = f"Attendance for Period {period} saved successfully!"
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({"status": "success", "message": msg})
+            
+            messages.success(request, msg)
+            # Fall through to render to keep same students/form state for non-AJAX
 
     return render(
         request,
@@ -388,46 +403,86 @@ from django.contrib import messages
 @role_required(["FACULTY"])
 def upload_subject_marks(request):
     if request.method == "POST" and request.FILES.get("csv_file"):
+        subject_name = request.POST.get("subject_name", "").strip()
+        if not subject_name:
+            messages.error(request, "Subject name is required.")
+            return redirect("upload_subject_marks")
+
         file = request.FILES["csv_file"]
         decoded = file.read().decode("utf-8").splitlines()
         reader = csv.DictReader(decoded)
 
+        # Clean headers (strip whitespace)
+        reader.fieldnames = [field.strip() for field in reader.fieldnames] if reader.fieldnames else []
+
+        # New Default Values
+        DEFAULT_ACTUAL_MARKS = 15
+        DEFAULT_ACTUAL_ASSIGNMENT = 5
+        DEFAULT_ACTUAL_ONLINE = 10
+        DEFAULT_ACTUAL_OVERALL = 30
+
+        success_count = 0
+        error_count = 0
+
         for row in reader:
-            semester = int(row["Semester"])
-            mid_no = int(row["Mid"])
-            roll_no = row["RollNo"].strip()
-            subject_name = row["Subject"].strip()
+            # Strip whitespace from all values in the row
+            row = {k.strip(): v.strip() if v else v for k, v in row.items()}
+            
+            try:
+                semester = int(row["Semester"])
+                mid_no = int(row["Mid"])
+                roll_no = row["RollNo"]
 
-            student = StudentProfile.objects.get(
-                roll_no__iexact=roll_no
-            )
+                student = StudentProfile.objects.filter(roll_no__iexact=roll_no).first()
+                if not student:
+                    error_count += 1
+                    continue
 
-            subject, _ = Subject.objects.get_or_create(
-                name=subject_name,
-                semester=semester
-            )
+                subject, _ = Subject.objects.get_or_create(
+                    name=subject_name,
+                    semester=semester
+                )
 
-            MidMark.objects.update_or_create(
-                student=student,
-                subject=subject,
-                semester=semester,
-                mid_no=mid_no,
-                defaults={
-                    "actual_marks": int(row["ActualMarks"]),
-                    "gained_marks": int(row["GainedMarks"]),
-                    "actual_assignment":int(row["ActualAssignment"]),
-                    "assignment_marks": int(row["AssignmentMarks"]),
-                    "actual_online":int(row["ActualOnline"]),
-                    "online_quiz":int(row["OnlineQuiz"]),
-                    "actual_internal":int(row["ActualOverall"]),
-                    "overall_internal": int(row["OverallInternal"]),
-                }
-            )
+                MidMark.objects.update_or_create(
+                    student=student,
+                    subject=subject,
+                    semester=semester,
+                    mid_no=mid_no,
+                    defaults={
+                        "actual_marks": DEFAULT_ACTUAL_MARKS,
+                        "gained_marks": int(row["Marks"]),
+                        "actual_assignment": DEFAULT_ACTUAL_ASSIGNMENT,
+                        "assignment_marks": int(row["AssignmentMarks"]),
+                        "actual_online": DEFAULT_ACTUAL_ONLINE,
+                        "online_quiz": int(row["OnlineQuiz"]),
+                        "actual_internal": DEFAULT_ACTUAL_OVERALL,
+                        "overall_internal": int(row["OverallInternal"]),
+                    }
+                )
 
-        messages.success(request, "Subject marks uploaded successfully.")
+                success_count += 1
+
+                # ✅ Attendance Refresh Trigger
+                if mid_no == 2:
+                    archive_student_attendance(student, target_semester_no=semester)
+
+                # ✅ Year Upgradation Trigger
+                if mid_no == 2 and semester % 2 == 0:
+                    if semester >= student.current_semester_no:
+                        student.current_semester_no = semester + 1
+                        student.save(update_fields=['current_semester_no'])
+
+            except (KeyError, ValueError, Exception) as e:
+                error_count += 1
+                continue
+
+        if success_count > 0:
+            messages.success(request, f"Successfully uploaded marks for {success_count} students.")
+        if error_count > 0:
+            messages.warning(request, f"Failed to process {error_count} rows. Please check Roll numbers and data format.")
+            
         return redirect("upload_subject_marks")
 
-    return render(request, "faculty/upload_subject_marks.html")
     return render(request, "faculty/upload_subject_marks.html")
 
 
@@ -464,7 +519,7 @@ def faculty_alumni_chat(request, alumni_id):
     faculty = FacultyProfile.objects.get(user=request.user)
     alumni = get_object_or_404(AlumniProfile, id=alumni_id)
 
-    messages = AlumniFacultyChatMessage.objects.filter(
+    chat_messages = AlumniFacultyChatMessage.objects.filter(
         faculty=faculty,
         alumni=alumni
     )
@@ -478,15 +533,210 @@ def faculty_alumni_chat(request, alumni_id):
                 sender="FACULTY",
                 message=text
             )
+            
+            # Send Push Notification to Alumnus
+            send_push_notification(
+                alumni.user,
+                "New Message from Faculty",
+                f"Faculty {faculty.user.username} sent you a message."
+            )
+            
         return redirect("faculty_alumni_chat", alumni_id=alumni.id)
 
     return render(
         request,
         "faculty/chat.html",
         {
-            "messages": messages,
+            "chat_messages": chat_messages,
             "alumni": alumni,
             "is_alumni": False,  # Viewing as Faculty
             "sender_role": "FACULTY"
         }
     )
+
+
+@login_required
+@role_required(["FACULTY"])
+def faculty_teaching_subjects(request):
+    faculty = FacultyProfile.objects.get(user=request.user)
+    
+    # Get existing record or None
+    teaching_subject, created = FacultyTeachingSubject.objects.get_or_create(faculty=faculty)
+
+    if request.method == "POST":
+        subjects_text = request.POST.get("subjects", "").strip()
+        
+        # Save exact text
+        teaching_subject.subjects = subjects_text
+        teaching_subject.save()
+            
+        return redirect("faculty_dashboard")
+
+    return render(
+        request,
+        "faculty/add_teaching_subjects.html",
+        {
+            "subjects": teaching_subject.subjects
+        }
+    )
+
+@login_required
+@role_required(["FACULTY"])
+def faculty_profile_update(request):
+    faculty = FacultyProfile.objects.get(user=request.user)
+
+    if request.method == "POST":
+        faculty.user.first_name = request.POST.get("first_name")
+        faculty.user.last_name = request.POST.get("last_name")
+        faculty.user.email = request.POST.get("email")
+        faculty.user.save()
+
+        faculty.department = request.POST.get("department")
+        faculty.save()
+
+        return redirect("faculty_dashboard")
+
+    return render(request, "faculty/update_profile.html", {"faculty": faculty})
+
+
+from alumni.models import AlumniGroupMessage, AlumniRequest
+
+@login_required
+@role_required(["FACULTY"])
+def faculty_alumni_group_chat(request):
+    faculty = FacultyProfile.objects.get(user=request.user)
+    
+    # Get distinct graduation years for the dropdown
+    batches = AlumniRequest.objects.filter(status="APPROVED").values_list('graduation_year', flat=True).distinct().order_by('-graduation_year')
+    
+    messages_sent = AlumniGroupMessage.objects.filter(sender_faculty=faculty).order_by('-timestamp')
+
+    if request.method == "POST":
+        batch = request.POST.get("batch_year")
+        message_text = request.POST.get("message")
+        
+        if message_text:
+            AlumniGroupMessage.objects.create(
+                sender_faculty=faculty,
+                batch_year=int(batch) if batch and batch != "ALL" else None,
+                message=message_text
+            )
+            
+            # Send Push Notification to targeted Alumni
+            target_alumni_users = User.objects.filter(alumniprofile__isnull=False)
+            if batch and batch != "ALL":
+                target_alumni_users = target_alumni_users.filter(alumniprofile__alumni_request__graduation_year=int(batch))
+            
+            send_group_push_notification(
+                target_alumni_users,
+                "New Department Announcement",
+                f"Faculty {faculty.user.username} posted a new group message."
+            )
+            
+            messages.success(request, "Group message sent successfully.")
+            return redirect("faculty_alumni_group_chat")
+
+    return render(
+        request, 
+        "faculty/alumni_group_chat.html", 
+        {
+            "batches": batches,
+            "messages_sent": messages_sent
+        }
+    )
+
+
+@login_required
+@role_required(["FACULTY"])
+def faculty_all_students_mid_marks(request):
+    from students.models import MidMark, StudentProfile
+    
+    # Get filter values
+    dept = request.GET.get("department", "").strip()
+    year = request.GET.get("year", "").strip()
+    section = request.GET.get("section", "").strip()
+    mid_no = request.GET.get("mid_no", "").strip()
+    semester = request.GET.get("semester", "").strip()
+    subject_filter = request.GET.get("subject", "").strip()
+
+    # Base queryset
+    marks_qs = MidMark.objects.all().select_related("student", "student__user", "subject").order_by("-student__roll_no", "mid_no")
+
+    # Apply filters
+    marks = marks_qs
+    if dept:
+        marks = marks.filter(student__department__iexact=dept)
+    if section:
+        marks = marks.filter(student__section__iexact=section)
+    if mid_no:
+        marks = marks.filter(mid_no=int(mid_no))
+    if semester:
+        marks = marks.filter(semester=int(semester))
+    if subject_filter:
+        marks = marks.filter(subject__name__iexact=subject_filter)
+        
+    if year:
+        year_to_sem = {"1": [1, 2], "2": [3, 4], "3": [5, 6], "4": [7, 8]}
+        sems = year_to_sem.get(year)
+        if sems:
+            marks = marks.filter(semester__in=sems)
+
+    # 🔄 Transformation Logic
+    grouped_data = {}
+    subjects_set = set()
+
+    for m in marks:
+        s_roll = m.student.roll_no
+        m_no = m.mid_no
+        key = (s_roll, m_no)
+        
+        if key not in grouped_data:
+            grouped_data[key] = {
+                'roll_no': s_roll,
+                'name': m.student.user.get_full_name() or m.student.user.username,
+                'mid_no': m_no,
+                'subject_results': {}
+            }
+        
+        sub_name = m.subject.name.strip()
+        subjects_set.add(sub_name)
+        grouped_data[key]['subject_results'][sub_name] = {
+            'gained': m.gained_marks,
+            'assignment': m.assignment_marks,
+            'quiz': m.online_quiz,
+            'overall': m.overall_internal
+        }
+
+    # Prepare final sorted rows and subject list
+    sorted_subjects = sorted(list(subjects_set))
+    final_rows = []
+    
+    # Sort by (roll_no, mid_no)
+    sorted_keys = sorted(grouped_data.keys())
+    
+    for key in sorted_keys:
+        row_data = grouped_data[key]
+        # Align results with sorted subjects list
+        row_data['marks_list'] = [row_data['subject_results'].get(sname) for sname in sorted_subjects]
+        final_rows.append(row_data)
+
+    # Get unique values for filters
+    departments = StudentProfile.objects.values_list("department", flat=True).distinct().order_by("department")
+    sections = StudentProfile.objects.values_list("section", flat=True).distinct().order_by("section")
+    all_subjects_list = MidMark.objects.values_list("subject__name", flat=True).distinct().order_by("subject__name")
+
+    return render(request, "faculty/all_students_mid_marks.html", {
+        "marks": final_rows,
+        "subjects": sorted_subjects,
+        "total_cols": len(sorted_subjects) * 4 + 3,
+        "departments": departments,
+        "sections": sections,
+        "all_subjects": all_subjects_list,
+        "semesters": range(1, 9),
+        "selected_dept": dept,
+        "selected_year": year,
+        "selected_section": section,
+        "selected_mid_no": mid_no,
+        "selected_semester": semester,
+        "selected_subject": subject_filter,
+    })

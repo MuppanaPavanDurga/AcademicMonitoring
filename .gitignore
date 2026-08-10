@@ -14,8 +14,11 @@ db.sqlite3
 media/
 staticfiles/
 
-# Environment variables
+# Environment variables and secrets
 .env
+serviceAccountKey.json
+*.json
+!manifest.json
 
 # IDE
 .vscode/

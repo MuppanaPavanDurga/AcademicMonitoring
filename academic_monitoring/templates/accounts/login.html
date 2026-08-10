@@ -1,154 +1,336 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Login | Academic Monitoring</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "base.html" %}
+{% block title %}Login | Academic Monitoring{% endblock %}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+{% block content %}
 
-        body {
-            margin: 0;
-            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #2563eb, #1e3a8a);
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+<style>
 
-        .login-container {
-            background: #ffffff;
-            width: 380px;
-            padding: 35px;
-            border-radius: 14px;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.18);
-            animation: fadeIn 0.6s ease;
-        }
+/* ================= BACKGROUND ================= */
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(15px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+.login-bg{
+    min-height:90vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    overflow:hidden;
 
-        .login-container h2 {
-            text-align: center;
-            margin-bottom: 6px;
-            color: #1e293b;
-        }
+    /* soft academic colors */
+    background:
+        radial-gradient(circle at 20% 20%, #e0f2fe 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, #ede9fe 0%, transparent 40%),
+        #f8fafc;
+}
 
-        .subtitle {
-            text-align: center;
-            font-size: 14px;
-            color: #64748b;
-            margin-bottom: 25px;
-        }
+/* dotted surface pattern (anchors the card visually) */
+.login-bg::after{
+    content:"";
+    position:absolute;
+    width:100%;
+    height:100%;
+    background-image:
+        radial-gradient(rgba(99,102,241,0.12) 1px, transparent 1px);
+    background-size:28px 28px;
+    opacity:.35;
+    z-index:0;
+}
 
-        .form-group {
-            margin-bottom: 18px;
-        }
+/* floating soft blobs */
 
-        .form-group label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 600;
-            color: #334155;
-            font-size: 14px;
-        }
+.soft-shape{
+    position:absolute;
+    width:420px;
+    height:420px;
+    border-radius:50%;
+    filter:blur(70px);
+    opacity:.45;
+    animation:floatSoft 14s infinite ease-in-out;
+}
 
-        .form-group input {
-            width: 100%;
-            padding: 11px 12px;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            font-size: 14px;
-            outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
+.shape1{
+    background:#bfdbfe;
+    top:-120px;
+    left:-100px;
+}
 
-        .form-group input:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-        }
+.shape2{
+    background:#ddd6fe;
+    bottom:-120px;
+    right:-120px;
+    animation-delay:5s;
+}
 
-        .error-message {
-            background: #fee2e2;
-            color: #b91c1c;
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 18px;
-            text-align: center;
-            font-size: 14px;
-        }
+@keyframes floatSoft{
+    0%,100%{transform:translateY(0px)}
+    50%{transform:translateY(-40px)}
+}
 
-        button {
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 8px;
-            background: #2563eb;
-            color: #ffffff;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.3s ease, transform 0.2s ease;
-        }
+/* ================= LOGIN CARD ================= */
 
-        button:hover {
-            background: #1e40af;
-            transform: translateY(-1px);
-        }
+.login-card{
+    position:relative;
+    width:100%;
+    max-width:420px;
 
-        .footer-text {
-            text-align: center;
-            margin-top: 22px;
-            font-size: 13px;
-            color: #64748b;
-        }
-    </style>
-</head>
-<body>
+    background:rgba(255,255,255,0.55);
+    backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,0.7);
 
-    <div class="login-container">
-        <h2>Welcome Back</h2>
-        <div class="subtitle">Login to Academic Monitoring System</div>
+    border-radius:22px;
+    padding:42px 36px;
 
-        {% if error %}
-            <div class="error-message">
-                {{ error }}
-            </div>
+    box-shadow:
+        0 10px 25px rgba(0,0,0,0.08),
+        inset 0 1px 0 rgba(255,255,255,0.6);
+
+    animation:fadeUp .8s ease;
+    z-index:2;
+}
+
+@keyframes fadeUp{
+    from{opacity:0; transform:translateY(40px)}
+    to{opacity:1; transform:translateY(0)}
+}
+
+/* halo glow behind card */
+
+.login-card::before{
+    content:"";
+    position:absolute;
+    width:480px;
+    height:480px;
+    background:radial-gradient(circle,
+        rgba(99,102,241,0.18),
+        transparent 70%);
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    filter:blur(60px);
+    z-index:-2;
+}
+
+/* ground shadow (very important) */
+
+.login-card::after{
+    content:"";
+    position:absolute;
+    bottom:-35px;
+    left:50%;
+    transform:translateX(-50%);
+    width:80%;
+    height:40px;
+    background:radial-gradient(ellipse at center,
+        rgba(0,0,0,0.18) 0%,
+        rgba(0,0,0,0.05) 40%,
+        transparent 70%);
+    filter:blur(8px);
+    z-index:-1;
+}
+
+/* glass shine animation */
+
+.shine{
+    position:absolute;
+    top:0;
+    left:-120%;
+    width:60%;
+    height:100%;
+    background:linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,0.45),
+        transparent
+    );
+    transform:skewX(-25deg);
+    animation:shineMove 6s infinite;
+}
+
+@keyframes shineMove{
+    0%{left:-120%}
+    100%{left:140%}
+}
+
+/* ================= TEXT ================= */
+
+.login-title{
+    text-align:center;
+    font-size:26px;
+    font-weight:700;
+    color:#1e293b;
+    margin-bottom:6px;
+}
+
+.login-sub{
+    text-align:center;
+    color:#64748b;
+    margin-bottom:24px;
+    font-size:14px;
+}
+
+/* ================= INPUTS ================= */
+
+.form-group{
+    margin-bottom:18px;
+}
+
+.form-group label{
+    font-size:13px;
+    color:#374151;
+}
+
+.form-group input{
+    width:100%;
+    padding:13px 14px;
+    border-radius:12px;
+    border:1px solid #e5e7eb;
+    margin-top:6px;
+    font-size:14px;
+    background:#f9fafb;
+    transition:.25s;
+}
+
+.form-group input:focus{
+    outline:none;
+    border-color:#6366f1;
+    background:white;
+    box-shadow:0 0 0 4px rgba(99,102,241,.15);
+    transform:translateY(-1px);
+}
+
+/* password toggle */
+
+.password-wrapper{
+    position:relative;
+}
+
+.toggle-pass{
+    position:absolute;
+    right:12px;
+    top:38px;
+    cursor:pointer;
+    font-size:14px;
+    color:#6b7280;
+}
+
+/* ================= BUTTON ================= */
+
+.login-btn{
+    width:100%;
+    padding:13px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(135deg,#6366f1,#818cf8);
+    color:white;
+    font-weight:600;
+    margin-top:12px;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.login-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 10px 18px rgba(99,102,241,.25);
+}
+
+/* loading spinner */
+
+.login-btn.loading{
+    pointer-events:none;
+}
+
+.login-btn.loading::after{
+    content:"";
+    width:18px;
+    height:18px;
+    border:3px solid white;
+    border-top:3px solid transparent;
+    border-radius:50%;
+    display:inline-block;
+    margin-left:10px;
+    animation:spin .8s linear infinite;
+}
+
+@keyframes spin{
+    to{transform:rotate(360deg)}
+}
+
+/* error message */
+
+.error-box{
+    background:#fee2e2;
+    color:#991b1b;
+    padding:10px;
+    border-radius:10px;
+    text-align:center;
+    margin-bottom:15px;
+    font-size:14px;
+}
+
+.footer-note{
+    text-align:center;
+    font-size:12px;
+    margin-top:18px;
+    color:#6b7280;
+}
+
+</style>
+
+<div class="login-bg">
+
+    <div class="soft-shape shape1"></div>
+    <div class="soft-shape shape2"></div>
+
+    <div class="login-card">
+
+        <div class="shine"></div>
+
+        <div class="login-title">Welcome Back</div>
+        <div class="login-sub">Sign in to access your dashboard</div>
+
+        {% if form.errors or error %}
+        <div class="error-box">
+            Invalid username or password
+        </div>
         {% endif %}
 
-        <form method="post">
+        <form method="post" id="loginForm">
             {% csrf_token %}
 
             <div class="form-group">
                 <label>Username</label>
-                <input type="text" name="username" placeholder="Enter your username" required>
+                <input type="text" name="username" required>
             </div>
 
-            <div class="form-group">
+            <div class="form-group password-wrapper">
                 <label>Password</label>
-                <input type="password" name="password" placeholder="Enter your password" required>
+                <input type="password" name="password" id="password" required>
+                <span class="toggle-pass" onclick="togglePassword()">👁</span>
             </div>
 
-            <button type="submit">Login</button>
+            <button type="submit" class="login-btn" id="loginBtn">
+                Sign In
+            </button>
         </form>
 
-        <div class="footer-text">
-            © Academic Monitoring System
+        <div class="footer-note">
+            © 2026 Academic Monitoring System
         </div>
+
     </div>
 
-</body>
-</html>
-            
+</div>
+
+<script>
+function togglePassword(){
+    const p=document.getElementById("password");
+    p.type = p.type==="password" ? "text" : "password";
+}
+
+document.getElementById("loginForm").addEventListener("submit",function(){
+    const btn=document.getElementById("loginBtn");
+    btn.classList.add("loading");
+    btn.innerText="Signing in";
+});
+</script>
+
+{% endblock %}

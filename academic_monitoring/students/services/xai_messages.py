@@ -1,25 +1,29 @@
 # Context-Aware Feature Labels
 # Structure: "Feature": {"strength": "Label for Good", "risk": "Label for Bad"}
 FEATURE_LABELS = {
-    "CGPA": {
-        "strength": "Good Grades (CGPA)",
-        "risk": "Low Academic Performance (CGPA)"
-    },
-    "Attendance %": {
-        "strength": "High Attendance",
-        "risk": "Low Attendance"
+    "Mid Avg": {
+        "strength": "Good Internal Marks",
+        "risk": "Low Internal Marks"
     },
     "Failed Subjects": {
         "strength": "No Recent Failures",
         "risk": "Subject Failures/Backlogs"
     },
-    "Mid Avg": {
-        "strength": "Good Internal Marks",
-        "risk": "Low Internal Marks"
+    "Attendance %": {
+        "strength": "High Attendance",
+        "risk": "Low Attendance"
     },
-    "Total Subjects": {
-        "strength": "Manageable Course Load",
-        "risk": "High Course Load"
+    "Latest Result": {
+        "strength": "Passed Previous Semester",
+        "risk": "Failed/Detained in Latest Semester"
+    },
+    "Prev SGPA": {
+        "strength": "Good Past Performance (SGPA)",
+        "risk": "Declining Previous Semester Performance"
+    },
+    "CGPA": {
+        "strength": "Good Grades (CGPA)",
+        "risk": "Low Academic Performance (CGPA)"
     }
 }
 
@@ -61,27 +65,17 @@ def generate_risk_message(risk_level, explanation):
     risks = []
 
     for feature, shap_value in sorted_features:
-        if risk_level == "LOW":
-            # For LOW Risk:
-            # Positive SHAP (pushes towards Low Risk class) = Strength
-            # Negative SHAP (pushes away from Low Risk class) = Risk/Warning
-            if shap_value > 0:
-                label = get_feature_label(feature, 'strength')
-                strengths.append(label)
-            else:
-                label = get_feature_label(feature, 'risk')
-                risks.append(label)
-                
+        # 🔹 Fixed High-is-Better Logic:
+        # In a regression model where high score = low risk:
+        # Positive SHAP = Improved score = Strength
+        # Negative SHAP = Reduced score = Risk factor
+        
+        if shap_value > 0:
+            label = get_feature_label(feature, 'strength')
+            strengths.append(label)
         else:
-            # For HIGH / MEDIUM Risk:
-            # Positive SHAP (pushes towards High/Med Risk) = Risk Factor
-            # Negative SHAP (pushes away from High/Med Risk) = Mitigating Strength
-            if shap_value > 0:
-                label = get_feature_label(feature, 'risk')
-                risks.append(label)
-            else:
-                label = get_feature_label(feature, 'strength')
-                strengths.append(label)
+            label = get_feature_label(feature, 'risk')
+            risks.append(label)
 
     # 4. Construct the Message
     parts = []
@@ -89,24 +83,24 @@ def generate_risk_message(risk_level, explanation):
     # Strategy: Prioritize the dominant category
     if risk_level == "LOW":
         if strengths:
-            parts.append(f"🌟 Key strengths: {', '.join(strengths[:3])}")
+            parts.append(f"Key strengths: {', '.join(strengths[:3])}")
         if risks:
-            parts.append(f"⚠️ Areas to watch: {', '.join(risks[:2])}")
+            parts.append(f"Areas to watch: {', '.join(risks[:2])}")
             
     elif risk_level == "HIGH":
         if risks:
-            parts.append(f"📉 Risk increased due to: {', '.join(risks[:3])}")
+            parts.append(f"Risk increased due to: {', '.join(risks[:3])}")
         if strengths:
-            parts.append(f"📈 Mitigating factors: {', '.join(strengths[:2])}")
+            parts.append(f"Mitigating factors: {', '.join(strengths[:2])}")
             
     else: # MEDIUM
         # Balanced view
         if risks:
-            parts.append(f"📉 Main concerns: {', '.join(risks[:2])}")
+            parts.append(f"Main concerns: {', '.join(risks[:2])}")
         if strengths:
-            parts.append(f"📈 Positive aspects: {', '.join(strengths[:2])}")
+            parts.append(f"Positive aspects: {', '.join(strengths[:2])}")
         
         if not parts:
-            parts.append("⚠️ Your academic profile shows mixed signals.")
+            parts.append("Your academic profile shows mixed signals.")
 
     return " ".join(parts)

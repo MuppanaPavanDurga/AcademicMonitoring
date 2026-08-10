@@ -3,90 +3,147 @@
 
 {% block content %}
 
-<div class="page-container">
+<style>
+    .page-header {
+        align-items: center !important;
+    }
+    .btn-secondary {
+        height: 42px !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+</style>
 
-    <div class="page-header">
-        <h2 class="page-title">
-            Students – {{ hod.department }} Department
-        </h2>
+<div class="page-header" style="display: flex; flex-direction: column; gap:10px; align-items: center; justify-content: flex-end;">
+    <h2 class="page-title">
+        Students – {{ hod.department }} Department
+    </h2>
+<div style = "display: flex; flex-direction: column; gap:10px; align-items: center; justify-content: flex-end;">
+    <div style="display:flex; flex-wrap: wrap; flex-direction: row; gap:10px; align-items: center; justify-content: flex-end;">
+        <select id="yearFilter"
+            style="height: 42px; width: 10rem; padding: 0 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); background-color: var(--bg-input); font-weight: 500;"
+            onchange="searchStudents()">
+            <option value="">All Years</option>
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+        </select>
 
-        <div style="display:flex; gap:10px;">
-            <select id="yearFilter" style="padding: 8px; border-radius: 6px; border: 1px solid var(--border);"
-                onchange="searchStudents()">
-                <option value="">All Years</option>
-                <option value="1">1st Year</option>
-                <option value="2">2nd Year</option>
-                <option value="3">3rd Year</option>
-                <option value="4">4th Year</option>
-            </select>
-            <input type="text" id="searchInput"
-                style="padding: 8px; border-radius: 6px; border: 1px solid var(--border); width: 250px;"
-                placeholder="Search by Roll No or Name" onkeyup="searchStudents()">
-        </div>
+        <select id="sectionFilter"
+            style="height: 42px; width: 10rem; padding: 0 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); background-color: var(--bg-input); font-weight: 500;"
+            onchange="searchStudents()">
+            <option value="">All Sections</option>
+            <option value="A">Section A</option>
+            <option value="B">Section B</option>
+            <option value="C">Section C</option>
+            <option value="D">Section D</option>
+        </select>
 
+        <select id="riskFilter"
+            style="height: 42px; width: 10rem; padding: 0 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); background-color: var(--bg-input); font-weight: 500;"
+            onchange="searchStudents()">
+            <option value="">All Risks</option>
+            <option value="HIGH">High Risk</option>
+            <option value="MEDIUM">Medium Risk</option>
+            <option value="LOW">Low Risk</option>
+        </select>
     </div>
+    <div style="display:flex; flex-wrap: wrap; flex-direction: row; gap:10px; align-items: center; justify-content: flex-end;">
+        <input type="text" id="searchInput"
+            style="height: 42px; padding: 0 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); width: 250px; background-color: var(--bg-input);"
+            placeholder="Search by Roll No or Name" onkeyup="searchStudents()">
 
-    <!-- Students Table -->
-    <div class="card">
-        <div class="card-header">
-            Students List
-        </div>
+        <button onclick="downloadCSV()" class="btn-primary" 
+            style="height: 42px; padding: 0 1rem; background-color: #f8fafc; color: var(--text-main); border: 1px solid var(--border-color); display: flex; align-items: center; gap: 8px; box-shadow: none;">
+            <span style="font-size: 1.1rem;">📥</span> Download CSV
+        </button>
 
-        <div class="card-body">
-            <div style="overflow-x:auto;">
-                <table class="styled-table">
-                    <thead>
-                        <tr>
-                            <th>Roll No</th>
-                            <th>Name</th>
-                            <th>Department</th>
-                            <th>Year</th>
-                            <th>Section</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="studentsTableBody">
-                        {% for student in students %}
-                        <tr>
-                            <td>{{ student.roll_no }}</td>
-                            <td>{{ student.user.first_name }}</td>
-                            <td>{{ student.department }}</td>
-                            <td>{{ student.pursuing_year }}</td>
-                            <td>{{ student.section }}</td>
-                            <td>
-                                <a href="{% url 'hod_student_detail' student.id %}" class="btn-primary"
-                                    style="font-size:13px; padding:6px 12px;">
-                                    View
-                                </a>
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="6" style="text-align:center; padding:20px; color:var(--text-muted);">
-                                No students found
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <div style="margin-top:20px;">
-        <a href="{% url 'hod_dashboard' %}" style="color:var(--primary); text-decoration:none; font-weight:500;">← Back
-            to Dashboard</a>
+        <a href="{% url 'refresh_department_risks' %}" class="btn-primary"
+            style="height: 42px; padding: 0 1rem; text-decoration: none; display: flex; align-items: center; gap: 8px; background-color: var(--primary);">
+            <span style="font-size: 1.1rem;">🔄</span> Refresh Risk Analysis
+        </a>
     </div>
 
 </div>
+</div>
+<script>
+    function downloadCSV() {
+        const query = document.getElementById("searchInput").value;
+        const year = document.getElementById("yearFilter").value;
+        const risk = document.getElementById("riskFilter").value;
+        const section = document.getElementById("sectionFilter").value;
+        window.location.href = `?download=1&q=${query}&year=${year}&risk=${risk}&section=${section}`;
+    }
+</script>
+
+<!-- Students Table -->
+<div class="card">
+    <div class="card-header">
+        Students List
+    </div>
+
+    <div class="card-body" style="padding: 0;">
+        <div style="overflow-x:auto;">
+            <table class="styled-table" style="margin: 0;">
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Year</th>
+                        <th>Section</th>
+                        <th>Risk Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.roll_no }}</td>
+                        <td style="font-weight: 600;">{{ student.user.first_name }}</td>
+                        <td>{{ student.department }}</td>
+                        <td>{{ student.pursuing_year }}</td>
+                        <td>{{ student.section }}</td>
+                        <td>
+                            {% if student.academic_risk %}
+                            <span class="badge badge-{{ student.academic_risk.risk_level|lower }}">
+                                {{ student.academic_risk.risk_level }}
+                            </span>
+                            {% else %}
+                            <span class="badge" style="background-color: #f3f4f6; color: #6b7280;">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'hod_student_detail' student.id %}" class="btn-primary"
+                                style="padding: 0.25rem 0.75rem; font-size: 0.85rem;">
+                                View
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align:center; padding: 2rem; color:var(--text-muted);">
+                            No students found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 
 <!-- 🔥 LIVE SEARCH SCRIPT -->
 <script>
     function searchStudents() {
         const query = document.getElementById("searchInput").value;
         const year = document.getElementById("yearFilter").value;
+        const risk = document.getElementById("riskFilter").value;
+        const section = document.getElementById("sectionFilter").value;
 
-        fetch(`/hod/students/search/?q=${query}&year=${year}`)
+        fetch(`/hod/students/search/?q=${query}&year=${year}&risk=${risk}&section=${section}`)
             .then(response => response.json())
             .then(data => {
                 const tbody = document.getElementById("studentsTableBody");
@@ -96,7 +153,7 @@
                 if (data.students.length === 0) {
                     tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" style="text-align:center; padding:20px; color:var(--text-muted);">
+                        <td colspan="7" style="text-align:center; padding: 2rem; color:var(--text-muted);">
                             No students found
                         </td>
                     </tr>
@@ -105,15 +162,28 @@
                 }
 
                 data.students.forEach(student => {
+                    let badgeClass = "badge";
+                    let riskLabel = "N/A";
+                    let badgeStyle = "background-color: #f3f4f6; color: #6b7280;";
+
+                    if (student.risk_level && student.risk_level !== "Unknown") {
+                        riskLabel = student.risk_level;
+                        badgeClass = `badge badge-${riskLabel.toLowerCase()}`;
+                        badgeStyle = ""; // CSS class handles style
+                    }
+
                     tbody.innerHTML += `
                     <tr>
                         <td>${student.roll_no}</td>
-                        <td>${student.name}</td>
+                        <td style="font-weight: 600;">${student.name}</td>
                         <td>${student.department}</td>
                         <td>${student.year}</td>
                         <td>${student.section}</td>
                         <td>
-                            <a href="/hod/students/${student.id}/" class="btn-primary" style="font-size:13px; padding:6px 12px;">
+                             <span class="${badgeClass}" style="${badgeStyle}">${riskLabel}</span>
+                        </td>
+                        <td>
+                            <a href="/hod/students/${student.id}/" class="btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.85rem;">
                                 View
                             </a>
                         </td>

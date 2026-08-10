@@ -3,44 +3,47 @@
 
 {% block content %}
 
-<div class="page-container">
-
+<div class="page-header">
     <h2 class="page-title">Select Faculty for Counselling</h2>
+    <a href="{% url 'hod_dashboard' %}" class="btn-secondary">Back to Dashboard</a>
+</div>
 
-    <div class="faculty-card">
-        <div class="faculty-card-header">
-            Faculty List
-        </div>
-
-        <div class="faculty-card-body">
-            {% if faculties %}
-                <table class="faculty-table">
-                    <thead>
-                        <tr>
-                            <th>Faculty Name</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for faculty in faculties %}
-                        <tr>
-                            <td>{{ faculty.user.username }}</td>
-                            <td>
-                                <a href="{% url 'hod_counselling_students' faculty.id %}"
-                                   class="view-btn">
-                                    View Students
-                                </a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            {% else %}
-                <p class="empty-text">No faculty available.</p>
-            {% endif %}
-        </div>
+<div class="card">
+    <div class="card-header">
+        Faculty List
     </div>
 
+    <div class="card-body" style="padding: 0;">
+        {% if faculties %}
+        <div style="overflow-x: auto;">
+            <table class="styled-table" style="margin: 0;">
+                <thead>
+                    <tr>
+                        <th>Faculty Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for faculty in faculties %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ faculty.user.username }}</td>
+                        <td>
+                            <a href="{% url 'hod_counselling_students' faculty.id %}" class="btn-primary"
+                                style="padding: 0.25rem 0.75rem; font-size: 0.85rem;">
+                                View Students
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+            <p>No faculty available.</p>
+        </div>
+        {% endif %}
+    </div>
 </div>
 
 {% endblock %}

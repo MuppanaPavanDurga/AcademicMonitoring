@@ -3,22 +3,30 @@
 
 {% block content %}
 
-<h2>Counselling Remarks</h2>
+<div class="page-header">
+    <h2 class="page-title">Counselling Remarks</h2>
+    <button onclick="history.back()" class="btn-secondary">Back to Student List</button>
+</div>
 
 <div class="card">
-    <p><b>Student:</b> {{ student.roll_no }}</p>
-
-    {% if remarks %}
-        <ul>
+    <div class="card-header">
+        Student: {{ student.roll_no }}
+    </div>
+    <div class="card-body">
+        {% if remarks %}
+        <ul style="padding-left: 20px; color: var(--text-main);">
             {% for r in remarks %}
-                <li>
-                    <b>{{ r.date }}</b> – {{ r.remark }}
-                </li>
+            <li style="margin-bottom: 10px;">
+                <strong style="color: var(--primary);">{{ r.date }}</strong> – {{ r.remark }}
+            </li>
             {% endfor %}
         </ul>
-    {% else %}
-        <p>No counselling remarks available.</p>
-    {% endif %}
+        {% else %}
+        <div style="text-align: center; color: var(--text-muted); padding: 2rem;">
+            <p>No counselling remarks available.</p>
+        </div>
+        {% endif %}
+    </div>
 </div>
 
 {% endblock %}

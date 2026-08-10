@@ -2,7 +2,210 @@
 {% block title %}Chat{% endblock %}
 
 {% block content %}
+<style>
+    /* ===== Page Container ===== */
+    .page-container {
+        max-width: 1200px;
+        /* increase from 950px */
+        margin: 30px auto;
+        padding: 0 20px;
+    }
 
+    /* ===== Header ===== */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .page-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .page-header a {
+        font-weight: 500;
+        transition: 0.2s;
+    }
+
+    .page-header a:hover {
+        opacity: 0.7;
+    }
+
+    /* ===== Chat Card ===== */
+    .chat-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e6eef3;
+        display: flex;
+        /* justify-content: center; */
+        flex-direction: column;
+        /* width: 120%; */
+        height: 72vh;
+        overflow: hidden;
+    }
+
+    /* ===== Messages Area ===== */
+    .chat-messages {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background: linear-gradient(180deg, #f8fbff 0%, #eef5fb 100%);
+    }
+
+    /* Scrollbar */
+    .chat-messages::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+
+    /* ===== Message Row ===== */
+    .chat-message {
+        display: flex;
+        margin-bottom: 15px;
+        animation: fadeIn 0.3s ease-in;
+    }
+
+    /* Alignment */
+    .chat-message.sent {
+        justify-content: flex-end;
+    }
+
+    .chat-message.received {
+        justify-content: flex-start;
+    }
+
+    /* ===== Message Bubble ===== */
+    .chat-bubble {
+        max-width: 100%;
+        padding: 10px 14px;
+        border-radius: 16px;
+        position: relative;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Sent (You) */
+    .chat-message.sent .chat-bubble {
+        background: linear-gradient(135deg, #a4bcef, #2d3446);
+        color: white;
+        border-bottom-right-radius: 6px;
+    }
+
+    /* Received */
+    .chat-message.received .chat-bubble {
+        background: white;
+        border: 1px solid #e2e8f0;
+        color: #1f2937;
+        border-bottom-left-radius: 6px;
+    }
+
+    /* Message text */
+    .chat-text {
+        font-size: 14.5px;
+        line-height: 1.6;
+        word-wrap: break-word;
+    }
+
+    /* Timestamp */
+    /* Timestamp inside received bubble */
+    .chat-message.received .chat-time {
+        font-size: 11px;
+        margin-top: 6px;
+        text-align: right;
+        opacity: 0.7;
+        color: #494c4f;
+        /* darker for white bubble */
+    }
+
+    /* Timestamp inside sent bubble */
+    .chat-message.sent .chat-time {
+        font-size: 11px;
+        margin-top: 6px;
+        text-align: right;
+        opacity: 0.8;
+        color: rgba(255, 255, 255, 0.85);
+        /* softer white */
+    }
+
+    /* ===== Empty State ===== */
+    .chat-messages p {
+        font-size: 14px;
+    }
+
+    /* ===== Input Area ===== */
+    .chat-input {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        padding: 14px;
+        border-top: 1px solid #e6eef3;
+        background: white;
+    }
+
+    /* Textarea */
+    .chat-input textarea {
+        flex: 1;
+        resize: none;
+        border-radius: 14px;
+        border: 1px solid #dbe7f0;
+        padding: 10px 14px;
+        font-size: 14px;
+        background: #f8fbfe;
+        outline: none;
+        max-height: 120px;
+        transition: 0.2s;
+    }
+
+    .chat-input textarea:focus {
+        background: white;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* Send Button */
+    .chat-input button {
+        background: linear-gradient(135deg, #b3c7f4, #3a3f4e);
+        color: white;
+        border: none;
+        border-radius: 14px;
+        padding: 10px 22px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    .chat-input button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    /* ===== Animation ===== */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ===== Responsive ===== */
+    @media(max-width:768px) {
+        .chat-bubble {
+            max-width: 85%;
+        }
+    }
+</style>
 <div class="page-container">
 
     <div class="page-header">
@@ -22,7 +225,7 @@
 
         <!-- Messages Area -->
         <div class="chat-messages" id="messageArea">
-            {% for m in messages %}
+            {% for m in chat_messages %}
             <div class="chat-message {% if m.sender == sender_role %}sent{% else %}received{% endif %}">
                 <div class="chat-bubble">
                     <div class="chat-text">

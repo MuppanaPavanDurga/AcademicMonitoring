@@ -14,7 +14,12 @@ from .views import (
     mark_period_attendance,
     upload_subject_marks,
     faculty_alumni_list,
+    faculty_alumni_list,
     faculty_alumni_chat,
+    faculty_teaching_subjects,
+    faculty_profile_update,
+    faculty_alumni_group_chat,
+    faculty_all_students_mid_marks,
 )
 
 
@@ -42,6 +47,8 @@ urlpatterns = [
 
 path("alumni/", faculty_alumni_list, name="faculty_alumni_list"),
 path("alumni/chat/<int:alumni_id>/", faculty_alumni_chat, name="faculty_alumni_chat"),
-
-
+path("subjects/teaching/", faculty_teaching_subjects, name="faculty_teaching_subjects"),
+    path("profile/update/", faculty_profile_update, name="update_profile"),
+    path("alumni/group-chat/", faculty_alumni_group_chat, name="faculty_alumni_group_chat"),
+    path("marks/all-students/", faculty_all_students_mid_marks, name="all_students_mid_marks"),
 ]

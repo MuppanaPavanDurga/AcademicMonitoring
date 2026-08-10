@@ -6,6 +6,7 @@ from students.models import StudentProfile
 class FacultyProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     department = models.CharField(max_length=50)
+    department_fk = models.ForeignKey('academic_core.Department', on_delete=models.SET_NULL, null=True, blank=True)
 
     def __str__(self):
         return f"{self.user.username} ({self.department})"
@@ -78,3 +79,13 @@ class ChatMessage(models.Model):
 
     def __str__(self):
         return f"{self.sender.username}: {self.message[:30]}"
+
+
+class FacultyTeachingSubject(models.Model):
+    faculty = models.OneToOneField(FacultyProfile, on_delete=models.CASCADE)
+    subjects = models.TextField(
+        help_text="Comma-separated subjects (e.g. Data Structures, Python, ML)"
+    )
+
+    def __str__(self):
+        return f"{self.faculty.user.username} - {self.subjects[:30]}"

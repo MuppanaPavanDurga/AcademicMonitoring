@@ -7,13 +7,14 @@ import os
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MODEL_PATH = os.path.join(BASE_DIR, "ml_engine", "student_model.pkl")
 
-# Feature names MUST match the training order exactly
+# Feature names MUST match the training order exactly (see signals.py and predict.py)
 FEATURE_NAMES = [
-    "CGPA",
-    "Attendance %",
-    "Failed Subjects",
     "Mid Avg",
-    "Total Subjects",
+    "Failed Subjects",
+    "Attendance %",
+    "Latest Result",
+    "Prev SGPA",
+    "CGPA",
 ]
 
 def explain_risk_prediction(features):

@@ -25,6 +25,8 @@ urlpatterns = [
 ),
     path("marks/mids/", views.view_mid_marks, name="view_mid_marks"),
     path("marks/semester/<int:semester_no>/", views.semester_internal_marks, name="semester_internal_marks"),
+    path("faculty-help/", views.student_faculty_help, name="student_faculty_help"),
+    path("faculty/search/", views.search_faculty, name="search_faculty"),
 
 
 

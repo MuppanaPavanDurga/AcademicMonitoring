@@ -22,10 +22,22 @@ from .views import (
     send_apology_email,
     hod_marks_list,
     send_attendance_sms_alerts,
+    send_academic_risk_sms,
+    hod_profile_update,
+    refresh_department_risks,
+    hod_refresh_metrics,
+    hod_nlp_search,
+    hod_ai_interpret,
+    hod_ai_results,
+    hod_ai_export,
+    send_whatsapp_results,
+    send_whatsapp_mid_marks,
 )
 
 urlpatterns = [
     path('dashboard/', hod_dashboard, name='hod_dashboard'),
+    path('profile/update/', hod_profile_update, name='hod_profile_update'),
+    path('refresh-risk/', refresh_department_risks, name='refresh_department_risks'),
     path('upload/', hod_csv_upload, name='hod_upload'),
     path("students/", hod_students_list, name="hod_students_list"),
     # Counselling flow
@@ -60,8 +72,15 @@ path(
 
     path("alerts/attendance/", send_attendance_alerts, name="send_attendance_alerts"),
     path("alerts/risk/", send_risk_alerts, name="send_risk_alerts"),
+    path("alerts/risk/sms/", send_academic_risk_sms, name="send_academic_risk_sms"),
     path("alerts/apology/", send_apology_email, name="send_apology_email"),
     path("marks/view/", hod_marks_list, name="hod_marks_list"),
     path("alerts/attendance/sms/", send_attendance_sms_alerts, name="send_attendance_sms"),
-
+    path("refresh-metrics/", hod_refresh_metrics, name="hod_refresh_metrics"),
+    path("search/ai/", hod_nlp_search, name="hod_nlp_search"),
+    path("search/ai/interpret/", hod_ai_interpret, name="hod_ai_interpret"),
+    path("search/ai/results/", hod_ai_results, name="hod_ai_results"),
+    path("search/ai/export/", hod_ai_export, name="hod_ai_export"),
+    path("whatsapp/results/", send_whatsapp_results, name="send_whatsapp_results"),
+    path("whatsapp/mid-marks/", send_whatsapp_mid_marks, name="send_whatsapp_mid_marks"),
 ]

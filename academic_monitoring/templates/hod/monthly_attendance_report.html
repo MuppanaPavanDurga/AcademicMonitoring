@@ -3,76 +3,80 @@
 
 {% block content %}
 
-<div class="page-container">
-
+<div class="page-header">
     <h2 class="page-title">Monthly Attendance Report (Period Wise)</h2>
+</div>
 
-    <!-- FILTER FORM -->
-    <div class="faculty-card">
-        <div class="faculty-card-body">
+<!-- FILTER FORM -->
+<div class="card">
+    <div class="card-body">
 
-            <form method="get" style="display:flex; gap:10px; flex-wrap:wrap;">
+        <form method="get" style="display:flex; gap:10px; flex-wrap:wrap; align-items: end;">
 
-                <input type="text"
-                       name="department"
-                       placeholder="Department"
-                       value="{{ department }}"
-                       required>
+            <div>
+                <label
+                    style="display: block; margin-bottom: 0.25rem; font-size: 0.85rem; font-weight: 500;">Department</label>
+                <input type="text" name="department" placeholder="Department" value="{{ department }}" required
+                    style="padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+            </div>
 
-                <input type="text"
-                       name="section"
-                       placeholder="Section"
-                       value="{{ section }}"
-                       required>
+            <div>
+                <label
+                    style="display: block; margin-bottom: 0.25rem; font-size: 0.85rem; font-weight: 500;">Section</label>
+                <input type="text" name="section" placeholder="Section" value="{{ section }}" required
+                    style="padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+            </div>
 
-                <input type="number"
-                       name="month"
-                       placeholder="Month (1–12)"
-                       min="1"
-                       max="12"
-                       value="{{ month }}"
-                       required>
+            <div>
+                <label
+                    style="display: block; margin-bottom: 0.25rem; font-size: 0.85rem; font-weight: 500;">Month</label>
+                <input type="number" name="month" placeholder="Month (1–12)" min="1" max="12" value="{{ month }}"
+                    required
+                    style="padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); width: 100px;">
+            </div>
 
-                <input type="number"
-                       name="year"
-                       placeholder="Year"
-                       min="2020"
-                       max="2100"
-                       value="{{ year }}"
-                       required>
+            <div>
+                <label
+                    style="display: block; margin-bottom: 0.25rem; font-size: 0.85rem; font-weight: 500;">Year</label>
+                <input type="number" name="year" placeholder="Year" min="2020" max="2100" value="{{ year }}" required
+                    style="padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); width: 100px;">
+            </div>
 
-                <button class="action-btn">View Report</button>
+            <div style="margin-left: auto; display: flex; gap: 10px;">
+                <button class="btn-primary">View Report</button>
 
                 {% if students %}
                 <!-- OVERALL CSV -->
                 <a href="?department={{ department }}&section={{ section }}&month={{ month }}&year={{ year }}&download=1"
-                   class="action-btn outline">
-                    Download Overall CSV
+                    class="btn-secondary">
+                    Download Report
                 </a>
 
                 <!-- LOW ATTENDANCE CSV -->
                 <a href="{% url 'low_attendance_csv' %}?department={{ department }}&section={{ section }}&month={{ month }}&year={{ year }}&threshold=75"
-                   class="action-btn outline"
-                   style="border-color:red; color:red;">
+                    class="badge badge-danger"
+                    style="text-decoration: none; display: inline-flex; align-items: center; font-size: 0.9rem; padding: 0.5rem 1rem;">
                     Download &lt; 75% CSV
                 </a>
                 {% endif %}
+            </div>
 
-            </form>
+        </form>
 
-        </div>
+    </div>
+</div>
+
+{% if students %}
+<!-- REPORT TABLE -->
+<div class="card">
+
+    <div class="card-header">
+        Attendance Summary
     </div>
 
-    {% if students %}
-    <!-- REPORT TABLE -->
-    <div class="faculty-card" style="margin-top:20px;">
-
-        <div class="faculty-card-header">
-            Attendance Summary
-        </div>
-
-        <div class="faculty-card-body">
-            <table class="faculty-table">
+    <div class="card-body" style="padding: 0;">
+        <div style="overflow-x: auto;">
+            <table class="styled-table" style="margin: 0;">
                 <thead>
                     <tr>
                         <th>Roll No</th>
@@ -95,13 +99,8 @@
                         <td>{{ s.total_periods }}</td>
                         <td>{{ s.present_periods }}</td>
                         <td>
-                            <span style="font-weight:bold;
-                                {% if s.percentage >= 75 %}
-                                    color:green;
-                                {% else %}
-                                    color:red;
-                                {% endif %}
-                            ">
+                            <span
+                                class="badge {% if s.percentage >= 75 %}badge-success{% else %}badge-danger{% endif %}">
                                 {{ s.percentage }} %
                             </span>
                         </td>
@@ -110,15 +109,16 @@
                 </tbody>
             </table>
         </div>
-
     </div>
 
-    {% elif department and section and month and year %}
-        <p style="margin-top:20px;">
-            No attendance records found for the selected filters.
-        </p>
-    {% endif %}
-
 </div>
+
+{% elif department and section and month and year %}
+<div class="card">
+    <div class="card-body" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+        <p>No attendance records found for the selected filters.</p>
+    </div>
+</div>
+{% endif %}
 
 {% endblock %}

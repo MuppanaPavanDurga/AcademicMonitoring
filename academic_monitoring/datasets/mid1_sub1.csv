@@ -1,3 +1,2 @@
-Semester,Mid,RollNo,Subject,ActualMarks,GainedMarks,AssignmentMarks,OverallInternal
-1,1,22ME1A05H6,DBMS,20,15,5,20
-1,1,22ME1A05H9,DBMS,20,17,6,23
+RollNo, Semester, Mid, Subject, ActualMarks, GainedMarks, ActualAssignment, AssignmentMarks, ActualOnline, OnlineQuiz, ActualOverall, OverallInternal
+22ME1A05H2, 2, 2, Mathematics II, 15, 15, 5, 5, 10, 10, 30, 30

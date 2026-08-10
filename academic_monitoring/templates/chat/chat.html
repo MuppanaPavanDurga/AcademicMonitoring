@@ -2,7 +2,165 @@
 {% block title %}Mentorship Chat{% endblock %}
 
 {% block content %}
+<style>
 
+/* Page */
+.page-container{
+    max-width:900px;
+    margin:30px auto;
+    padding:0 10px;
+}
+
+.page-title{
+    font-weight:700;
+    margin-bottom:15px;
+    color:#1e3a4b;
+}
+
+/* Chat card */
+.chat-card{
+    background:white;
+    border-radius:18px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.08);
+    border:1px solid #e6eef3;
+    display:flex;
+    flex-direction:column;
+    height:70vh;
+    overflow:hidden;
+
+}
+
+/* Messages area */
+.chat-messages{
+    flex:1;
+    padding:20px;
+    overflow-y:auto;
+    background:linear-gradient(#f6fbff,#eef5fb);
+}
+
+/* Each message row */
+.chat-message{
+    display:flex;
+    margin-bottom:14px;
+}
+
+/* alignments */
+.chat-message.sent{
+    justify-content:flex-end;
+}
+
+.chat-message.received{
+    justify-content:flex-start;
+}
+
+/* Bubble */
+.chat-bubble{
+    max-width:100%;
+    padding:10px 14px;
+    border-radius:14px;
+    position:relative;
+    box-shadow:0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* Sender (You) */
+.chat-message.sent .chat-bubble{
+    background:#97e8ee;
+    color:rgb(0, 0, 0);
+    border-bottom-right-radius:4px;
+}
+
+/* Receiver */
+.chat-message.received .chat-bubble{
+    background:white;
+    color:#1f2937;
+    border:1px solid #e5e7eb;
+    border-bottom-left-radius:4px;
+}
+
+/* Text */
+.chat-text{
+    font-size:15px;
+    line-height:1.5;
+    word-wrap:break-word;
+}
+
+/* Time */
+.chat-time.received{
+    color:#33363c;
+}
+.chat-time.sent{
+    color:#000000;
+}
+.chat-time{
+    
+    font-size:11px;
+    margin-top:6px;
+    text-align:right;
+    opacity:0.7;
+}
+
+/* Empty text */
+.empty-text{
+    text-align:center;
+    color:#64748b;
+    margin-top:20px;
+}
+
+/* Input area */
+.chat-input{
+    display:flex;
+    gap:10px;
+    padding:12px;
+    border-top:1px solid #e6eef3;
+    background:white;
+}
+
+/* textarea */
+.chat-input textarea{
+    flex:1;
+    resize:none;
+    border-radius:12px;
+    border:1px solid #dbe7f0;
+    padding:10px 12px;
+    font-size:14px;
+    outline:none;
+    background:#f8fbfe;
+}
+
+.chat-input textarea:focus{
+    background:white;
+    border-color:#2563eb;
+    box-shadow:0 0 0 3px rgba(37,99,235,0.15);
+}
+
+/* send button */
+.chat-input button{
+    background:linear-gradient(135deg,#192236,#080d1e);
+    color:white;
+    border:none;
+    border-radius:12px;
+    padding:0 22px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.chat-input button:hover{
+    transform:translateY(-2px);
+    box-shadow:0 6px 18px rgba(130, 161, 227, 0.35);
+}
+
+/* scrollbar */
+.chat-messages::-webkit-scrollbar{
+    width:6px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb{
+    background:#cbd5e1;
+    border-radius:10px;
+}
+
+</style>
 <div class="page-container">
 
     <h2 class="page-title">Mentorship Chat</h2>
@@ -49,5 +207,8 @@
     </div>
 
 </div>
-
+<script>
+    const chatBox = document.querySelector(".chat-messages");
+    chatBox.scrollTop = chatBox.scrollHeight;
+</script>
 {% endblock %}

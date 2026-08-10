@@ -59,7 +59,7 @@
                     <div
                         style="margin-top:15px; display:flex; justify-content:space-between; font-size:13px; color:var(--secondary);">
                         <span>Risk Score</span>
-                        <span style="font-weight:700; color:var(--dark);">{{ risk.risk_score }}%</span>
+                        <span style="font-weight:700; color:var(--dark);">{{ risk.risk_score|floatformat:1 }}%</span>
                     </div>
 
                     {% if risk.explanation %}
@@ -87,7 +87,8 @@
                 </div>
                 <div class="card-body">
 
-                    <!-- Add Remark Form -->
+                    <!-- Add Remark Form (Only for Assigned Counselor) -->
+                    {% if is_counselor %}
                     <form method="post" style="margin-bottom:30px;">
                         {% csrf_token %}
                         <textarea name="remark" rows="3" placeholder="Enter counselling remark..." required
@@ -96,6 +97,13 @@
                             <button type="submit" class="btn-primary">Add Remark</button>
                         </div>
                     </form>
+                    {% else %}
+                    <div
+                        style="background:#fff7ed; color:#9a3412; padding:15px; border-radius:8px; margin-bottom:30px; border:1px solid #ffedd5; font-size:14px; display:flex; align-items:center; gap:10px;">
+                        <span>ℹ️</span>
+                        <span>Only the assigned counsellor can add new remarks for this student.</span>
+                    </div>
+                    {% endif %}
 
                     <div style="border-top:1px solid var(--border); padding-top:20px;">
                         <h4 style="margin:0 0 15px 0; color:var(--dark);">Previous Remarks</h4>
